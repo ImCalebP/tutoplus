@@ -7,6 +7,8 @@ import CookieConsent from '@/components/CookieConsent';
 import PricingSection from '@/components/ui/pricing-4';
 import FloatingDotsCta from '@/components/ui/floating-dots-cta';
 import JourneySection from '@/components/ui/journey-section';
+import RegistrationSection from '@/components/ui/registration-section';
+import registrationStyles from '@/components/ui/registration-section.module.css';
 
 export default function Home() {
   const [showStickyButton, setShowStickyButton] = useState(false);
@@ -41,7 +43,7 @@ export default function Home() {
               <a href="#about" className="nav-link">À Propos</a>
               <a href="#demarche" className="nav-link">Démarche</a>
               <a href="#politiques" className="nav-link">Politiques</a>
-              <Link href="/connexion" className="btn btn-primary">
+              <Link href="/connexion" className={`btn btn-primary ${registrationStyles.navLogin}`}>
                 Connexion
               </Link>
             </div>
@@ -381,48 +383,7 @@ export default function Home() {
       <JourneySection onStart={scrollToRegistration} />
 
       {/* Registration CTA Section */}
-      <section id="inscription">
-        <div className="container">
-          <div className="section-header">
-            <h2>Prêt à Commencer?</h2>
-            <p className="section-subtitle">
-              Créez votre compte pour soumettre votre demande d'inscription et démarrer votre parcours vers la réussite
-            </p>
-          </div>
-
-          <div className="registration-section" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-            <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-              <div style={{ marginBottom: '2rem' }}>
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary-green)" strokeWidth="1.5" style={{ marginBottom: '1rem' }}>
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="8.5" cy="7" r="4" />
-                  <line x1="20" y1="8" x2="20" y2="14" />
-                  <line x1="23" y1="11" x2="17" y2="11" />
-                </svg>
-                <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--dark-green)' }}>
-                  Inscription Simple et Rapide
-                </h3>
-                <p style={{ color: 'var(--text-medium)', lineHeight: 1.7, marginBottom: '2rem' }}>
-                  En créant votre compte, vous pourrez soumettre votre demande d'inscription et suivre son statut en temps réel.
-                  Notre équipe vous contactera dans les 24 à 48 heures pour confirmer votre inscription.
-                </p>
-              </div>
-
-              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <Link href="/inscription" className="btn btn-primary btn-large">
-                  Créer un compte
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </Link>
-                <Link href="/connexion" className="btn btn-secondary btn-large">
-                  Déjà un compte? Se connecter
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <RegistrationSection />
 
       {/* Policies Section */}
       <section id="politiques" style={{ background: 'white' }}>

@@ -17,6 +17,7 @@
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
+  text-decoration: none;
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 .fdc-button:hover:not(:disabled) {
@@ -63,3 +64,5 @@
   .fdc-point, .fdc-button:hover .fdc-icon path, .sticky-register:has(.fdc-button) { animation: none; }
   .fdc-points_wrapper { display: none; }
 }
+
+.fdc-button:visited, .fdc-button:hover { color: #fffdf5; }

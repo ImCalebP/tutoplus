@@ -1,6 +1,7 @@
 "use client";
 
-import { type ButtonHTMLAttributes } from "react";
+import { type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
+import Link from "next/link";
 import "./floating-dots-cta.css";
 
 export interface FloatingDotsCtaProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,6 +16,14 @@ export default function FloatingDotsCta({
 }: FloatingDotsCtaProps) {
   return (
     <button type={type} className={["fdc-button", className].filter(Boolean).join(" ")} {...props}>
+      <FloatingDotsContent label={label} />
+    </button>
+  );
+}
+
+function FloatingDotsContent({ label }: { label: string }) {
+  return (
+    <>
       <span className="fdc-points_wrapper" aria-hidden="true">
         {Array.from({ length: 10 }).map((_, i) => <i key={i} className="fdc-point" />)}
       </span>
@@ -25,6 +34,24 @@ export default function FloatingDotsCta({
           <path d="m12 5 7 7-7 7" />
         </svg>
       </span>
-    </button>
+    </>
+  );
+}
+
+type FloatingDotsLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+  label?: string;
+};
+
+export function FloatingDotsLink({
+  label = "Faire sa demande",
+  className,
+  href,
+  ...props
+}: FloatingDotsLinkProps) {
+  return (
+    <Link href={href} className={["fdc-button", className].filter(Boolean).join(" ")} {...props}>
+      <FloatingDotsContent label={label} />
+    </Link>
   );
 }

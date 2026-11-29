@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./journey-section.module.css";
+import FloatingDotsCta from "./floating-dots-cta";
 
 const steps = [
   {
@@ -34,10 +35,7 @@ export default function JourneySection({ onStart }: { onStart: () => void }) {
           <h2 id="journey-title">Notre démarche</h2>
           <p className={styles.lead}>Un premier pas simple.<br />Un accompagnement à chaque étape.</p>
           <p className={styles.description}>Quatre étapes pour trouver le soutien qui convient à votre élève, à votre rythme.</p>
-          <button type="button" onClick={onStart} className={styles.action}>
-            Faire sa demande
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-          </button>
+          <FloatingDotsCta label="Faire sa demande" onClick={onStart} />
           <p className={styles.reassurance}>Un échange avec notre équipe avant de commencer.</p>
         </div>
         <ol className={styles.steps}>
