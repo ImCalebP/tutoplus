@@ -8,6 +8,7 @@ import PricingSection from '@/components/ui/pricing-4';
 import FloatingDotsCta from '@/components/ui/floating-dots-cta';
 import JourneySection from '@/components/ui/journey-section';
 import RegistrationSection from '@/components/ui/registration-section';
+import { AboutSection, WhyChooseSection } from '@/components/ui/trust-sections';
 import registrationStyles from '@/components/ui/registration-section.module.css';
 
 export default function Home() {
@@ -245,139 +246,10 @@ export default function Home() {
       </section>
 
       {/* About Section */}
-      <section id="about" style={{ background: 'white' }}>
-        <div className="container">
-          <div className="section-header">
-            <h2>Qui Sommes-Nous?</h2>
-            <p className="section-subtitle">
-              Une équipe passionnée dédiée à votre réussite académique
-            </p>
-          </div>
-
-          <div style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
-            <p style={{ fontSize: '1.125rem', lineHeight: 1.8, marginBottom: '2rem' }}>
-              Chez <strong className="gradient-text">Tuto+</strong>, nous croyons que chaque étudiant mérite
-              un accompagnement de qualité pour atteindre son plein potentiel. Avec plus de <strong className="gold-gradient-text">1 000 heures d'expérience en tutorat</strong>,
-              nous avons développé une approche pédagogique éprouvée qui s'adapte aux besoins uniques de chaque élève.
-            </p>
-            <p style={{ fontSize: '1.0625rem', color: 'var(--text-medium)' }}>
-              Notre mission est de rendre l'éducation de qualité accessible à tous, en offrant des services
-              professionnels à des tarifs compétitifs, sans jamais compromettre l'excellence de notre enseignement.
-            </p>
-          </div>
-
-          <div className="stats-container">
-            <div className="stat-item">
-              <span className="stat-number">1&nbsp;000+</span>
-              <span className="stat-label">Heures d'Expérience</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">7</span>
-              <span className="stat-label">Services offerts</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">4</span>
-              <span className="stat-label">Régions desservies</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AboutSection />
 
       {/* Why Choose Us Section */}
-      <section id="why-us">
-        <div className="container">
-          <div className="section-header">
-            <h2>Pourquoi Nous Choisir?</h2>
-            <p className="section-subtitle">
-              Des avantages concrets qui font la différence dans votre parcours académique
-            </p>
-          </div>
-
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 6v6l4 2" />
-                </svg>
-              </div>
-              <h3>Prix Compétitifs</h3>
-              <p>
-                Les tarifs les plus avantageux du marché sans compromis sur la qualité.
-                Nous croyons que l'excellence éducative doit être accessible à tous les budgets.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-              </div>
-              <h3>Expérience Éprouvée</h3>
-              <p>
-                Plus de 1 000 heures d'expérience en tutorat nous permettent de comprendre
-                les défis d'apprentissage et d'adapter nos méthodes pour des résultats concrets.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-              </div>
-              <h3>Service à Domicile</h3>
-              <p>
-                Profitez du confort de votre foyer avec nos services à domicile dans les régions
-                de Val-des-Monts, Gatineau, Longueuil, ainsi que Brossard et les environs. Pas de déplacements, nous venons à vous.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <h3>Approche Personnalisée</h3>
-              <p>
-                Chaque élève est unique. Nous adaptons nos séances selon les besoins spécifiques,
-                le rythme d'apprentissage et les objectifs individuels de chaque étudiant.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <rect x="2" y="7" width="20" height="14" rx="2" />
-                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-                </svg>
-              </div>
-              <h3>Flexibilité Maximale</h3>
-              <p>
-                Options en ligne et présentiel pour s'adapter à votre emploi du temps
-                et vos préférences d'apprentissage. Vous choisissez ce qui vous convient le mieux.
-              </p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon-wrapper">
-                <svg className="feature-icon" viewBox="0 0 24 24">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
-              </div>
-              <h3>Environnement Bienveillant</h3>
-              <p>
-                Nous prenons en compte les besoins particuliers de chaque élève et offrons
-                un environnement d'apprentissage inclusif, respectueux et encourageant.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WhyChooseSection />
 
       {/* Process Section */}
       <JourneySection onStart={scrollToRegistration} />
