@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CookieConsent from '@/components/CookieConsent';
 import PricingSection from '@/components/ui/pricing-4';
+import ScrollEffects from '@/components/ui/scroll-effects';
 import FloatingDotsCta from '@/components/ui/floating-dots-cta';
 import JourneySection from '@/components/ui/journey-section';
 import RegistrationSection from '@/components/ui/registration-section';
@@ -26,11 +27,12 @@ export default function Home() {
   }, []);
 
   const scrollToRegistration = () => {
-    document.getElementById('inscription')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('inscription')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
   return (
     <main>
+      <ScrollEffects />
       {/* Navigation */}
       <nav className={`navbar ${navScrolled ? 'scrolled' : ''}`}>
         <div className="container">
@@ -178,7 +180,7 @@ export default function Home() {
       {/* Services Section */}
       <section id="services">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header" data-scroll-reveal>
             <h2>Nos Services de Tutorat</h2>
             <p className="section-subtitle">
               Des solutions d'apprentissage personnalisées pour tous les niveaux scolaires,
@@ -196,7 +198,7 @@ export default function Home() {
           <PricingSection />
 
           <div className="services-grid">
-            <div className="service-card full-width" style={{ border: '2px solid var(--primary-gold)', background: 'linear-gradient(to right, #ffffff, #faf8f4)' }}>
+            <div data-scroll-reveal className="service-card full-width" style={{ border: '2px solid var(--primary-gold)', background: 'linear-gradient(to right, #ffffff, #faf8f4)' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'center' }}>
                 <div style={{ flex: '1', minWidth: '280px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
@@ -260,7 +262,7 @@ export default function Home() {
       {/* Policies Section */}
       <section id="politiques" style={{ background: 'white' }}>
         <div className="container">
-          <div className="section-header">
+          <div className="section-header" data-scroll-reveal>
             <h2>Nos Politiques</h2>
             <p className="section-subtitle">
               Des règles claires et transparentes pour une collaboration harmonieuse
@@ -268,7 +270,7 @@ export default function Home() {
           </div>
 
           <div className="policies-grid">
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="0">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -282,7 +284,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="70">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <rect x="1" y="4" width="22" height="16" rx="2" />
@@ -296,7 +298,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="140">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -310,7 +312,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="0">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -324,7 +326,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="70">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -339,7 +341,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="policy-item">
+            <div className="policy-item" data-scroll-reveal="compact" data-scroll-delay="140">
               <div className="policy-icon-wrapper">
                 <svg className="policy-icon" viewBox="0 0 24 24">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -359,7 +361,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="footer">
         <div className="container">
-          <div className="footer-content">
+          <div className="footer-content" data-scroll-reveal="compact">
             <div className="footer-logo-wrapper">
               <Image
                 src="/logo.jpg"

@@ -30,7 +30,7 @@ export default function PricingSection() {
   };
   return (
     <div className={styles.pricing}>
-      <div className={styles.tabs} role="tablist" aria-label="Format des séances">
+      <div className={styles.tabs} data-scroll-reveal="compact" role="tablist" aria-label="Format des séances">
         <span className={styles.tabIndicator} style={{ transform: `translateX(${active * 100}%)` }} aria-hidden="true" />
         {modes.map((mode, index) => (
           <button key={mode.id} ref={element => { tabs.current[index] = element; }}
@@ -65,7 +65,7 @@ export default function PricingSection() {
               )}
               <div className={styles.grid}>
                 {plans.map((plan, planIndex) => (
-                  <article key={plan.name} className={`${styles.card} ${planIndex === 1 ? styles.emphasized : ''}`}>
+                  <article key={plan.name} data-scroll-reveal data-scroll-delay={planIndex * 90} className={`${styles.card} ${planIndex === 1 ? styles.emphasized : ''}`}>
                     <div className={styles.cardHead}>
                       <span className={styles.format}>{mode.label}</span>
                       <div className={styles.planHeading}>

@@ -37,7 +37,7 @@ export function AboutSection() {
   return (
     <section id="about" className={styles.about} aria-labelledby="about-title">
       <div className="container">
-        <div className={styles.aboutIntro}>
+        <div className={styles.aboutIntro} data-scroll-reveal>
           <div>
             <p className={styles.eyebrow}><span aria-hidden="true" /> L’équipe Tuto+</p>
             <h2 id="about-title" className={styles.title}>Qui sommes-nous?</h2>
@@ -49,17 +49,17 @@ export function AboutSection() {
           </div>
         </div>
         <dl className={styles.stats} aria-label="Tuto+ en chiffres">
-          <div className={styles.stat}>
+          <div className={styles.stat} data-scroll-reveal="compact" data-scroll-delay={0}>
             <dt>Heures d’expérience</dt>
             <dd className={styles.value}>1&nbsp;000<span>+</span></dd>
             <dd className={styles.caption}>Une expérience concrète au service de l’apprentissage.</dd>
           </div>
-          <div className={styles.stat}>
+          <div className={styles.stat} data-scroll-reveal="compact" data-scroll-delay={90}>
             <dt>Services offerts</dt>
             <dd className={styles.value}>7</dd>
             <dd className={styles.caption}>Tutorat au primaire, au secondaire et au CÉGEP, et orthopédagogie.</dd>
           </div>
-          <div className={styles.stat}>
+          <div className={styles.stat} data-scroll-reveal="compact" data-scroll-delay={180}>
             <dt>Régions desservies</dt>
             <dd className={styles.value}>4</dd>
             <dd className={styles.caption}>Val-des-Monts, Gatineau, Longueuil, Brossard et les environs.</dd>
@@ -74,7 +74,7 @@ export function WhyChooseSection() {
   return (
     <section id="why-us" className={styles.why} aria-labelledby="why-title">
       <div className="container">
-        <div className={styles.whyHeader}>
+        <div className={styles.whyHeader} data-scroll-reveal>
           <div>
             <p className={styles.eyebrow}><span aria-hidden="true" /> Ce qui fait la différence</p>
             <h2 id="why-title" className={styles.title}>Pourquoi nous choisir?</h2>
@@ -82,8 +82,8 @@ export function WhyChooseSection() {
           <p className={styles.whyLead}>Du soutien scolaire qui s’adapte à votre élève et simplifie votre quotidien.</p>
         </div>
         <ul className={styles.advantages}>
-          {advantages.map((advantage) => (
-            <li key={advantage.title} className={styles.advantage}>
+          {advantages.map((advantage, index) => (
+            <li key={advantage.title} className={styles.advantage} data-scroll-reveal="compact" data-scroll-delay={(index % 2) * 90}>
               <span className={styles.icon} aria-hidden="true">
                 <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={advantage.path} /></svg>
               </span>

@@ -30,7 +30,7 @@ export default function JourneySection({ onStart }: { onStart: () => void }) {
   return (
     <section id="demarche" className={styles.section} aria-labelledby="journey-title">
       <div className={"container " + styles.layout}>
-        <div className={styles.intro}>
+        <div className={styles.intro} data-scroll-reveal>
           <p className={styles.eyebrow}><span aria-hidden="true" /> De la demande aux premières séances</p>
           <h2 id="journey-title">Notre démarche</h2>
           <p className={styles.lead}>Un premier pas simple.<br />Un accompagnement à chaque étape.</p>
@@ -40,7 +40,7 @@ export default function JourneySection({ onStart }: { onStart: () => void }) {
         </div>
         <ol className={styles.steps}>
           {steps.map((step, index) => (
-            <li key={step.title} className={styles.step}>
+            <li key={step.title} className={styles.step} data-scroll-reveal="compact" data-scroll-delay={index * 60}>
               <div className={styles.marker} aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={step.path} /></svg>
               </div>

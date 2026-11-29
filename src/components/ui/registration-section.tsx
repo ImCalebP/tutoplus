@@ -6,7 +6,7 @@ export default function RegistrationSection() {
   return (
     <section id="inscription" className={styles.section} aria-labelledby="request-title">
       <div className="container">
-        <div className={styles.panel}>
+        <div className={styles.panel} data-scroll-reveal>
           <div className={styles.main}>
             <div className={styles.intro}>
               <p className={styles.eyebrow}><span aria-hidden="true" /> Le prochain pas, ensemble</p>
