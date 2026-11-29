@@ -6,6 +6,7 @@ import Link from 'next/link';
 import CookieConsent from '@/components/CookieConsent';
 import PricingSection from '@/components/ui/pricing-4';
 import ScrollEffects from '@/components/ui/scroll-effects';
+import CinematicHero from '@/components/ui/cinematic-hero';
 import FloatingDotsCta from '@/components/ui/floating-dots-cta';
 import JourneySection from '@/components/ui/journey-section';
 import RegistrationSection from '@/components/ui/registration-section';
@@ -55,127 +56,7 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <section className="hero">
-        {/* Animated Background Lines and Shapes - MANY MORE LINES */}
-        <div className="hero-lines" style={{ opacity: 0.8 }}>
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-            {/* 15 wavy horizontal lines - much more visible */}
-            {[10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90].map((y, i) => (
-              <path
-                key={`h-${i}`}
-                d={`M 0 ${y} Q 25 ${y - 5} 50 ${y} T 100 ${y}`}
-                vectorEffect="non-scaling-stroke"
-                style={{
-                  strokeWidth: i % 3 === 0 ? '0.35' : '0.25',
-                  stroke: i % 3 === 0 ? 'var(--primary-green)' : i % 3 === 1 ? 'var(--primary-gold)' : 'var(--accent-green)',
-                  fill: 'none',
-                  opacity: 0.7 + (i % 3) * 0.1
-                }}>
-                <animate
-                  attributeName="d"
-                  dur={`${6 + i * 0.3}s`}
-                  repeatCount="indefinite"
-                  values={`
-                    M 0 ${y} Q 25 ${y - 5} 50 ${y} T 100 ${y};
-                    M 0 ${y} Q 25 ${y + 5} 50 ${y} T 100 ${y};
-                    M 0 ${y} Q 25 ${y - 5} 50 ${y} T 100 ${y}
-                  `}
-                />
-              </path>
-            ))}
-
-            {/* Diagonal flowing lines */}
-            <path d="M 0 0 Q 30 25 60 15 T 100 40" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.3', stroke: 'var(--primary-green)', opacity: 0.7, fill: 'none' }}>
-              <animate attributeName="d" dur="12s" repeatCount="indefinite"
-                values="M 0 0 Q 30 25 60 15 T 100 40; M 0 5 Q 30 35 60 25 T 100 50; M 0 0 Q 30 25 60 15 T 100 40" />
-            </path>
-
-            <path d="M 0 100 Q 30 75 60 85 T 100 60" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.3', stroke: 'var(--primary-gold)', opacity: 0.7, fill: 'none' }}>
-              <animate attributeName="d" dur="11s" repeatCount="indefinite"
-                values="M 0 100 Q 30 75 60 85 T 100 60; M 0 95 Q 30 65 60 75 T 100 50; M 0 100 Q 30 75 60 85 T 100 60" />
-            </path>
-
-            <path d="M 0 30 Q 50 20 100 35" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.25', stroke: 'var(--accent-green)', opacity: 0.6, fill: 'none' }}>
-              <animate attributeName="d" dur="13s" repeatCount="indefinite"
-                values="M 0 30 Q 50 20 100 35; M 0 30 Q 50 40 100 35; M 0 30 Q 50 20 100 35" />
-            </path>
-
-            <path d="M 0 70 Q 50 80 100 65" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.25', stroke: 'var(--light-gold)', opacity: 0.6, fill: 'none' }}>
-              <animate attributeName="d" dur="14s" repeatCount="indefinite"
-                values="M 0 70 Q 50 80 100 65; M 0 70 Q 50 60 100 65; M 0 70 Q 50 80 100 65" />
-            </path>
-
-            {/* Animated circles */}
-            {[[15, 25, 4], [85, 75, 5], [50, 12, 3], [30, 88, 4.5], [70, 40, 3.5], [40, 60, 4], [60, 20, 3.5]].map(([cx, cy, maxR], i) => (
-              <circle key={`c-${i}`} cx={cx} cy={cy} r="0" style={{ stroke: i % 2 === 0 ? 'var(--primary-green)' : 'var(--primary-gold)', fill: 'none', strokeWidth: '0.15' }}>
-                <animate attributeName="r" dur={`${5 + i}s`} repeatCount="indefinite" values={`0; ${maxR}; 0`} begin={`${i * 0.5}s`} />
-                <animate attributeName="opacity" dur={`${5 + i}s`} repeatCount="indefinite" values="0; 0.75; 0" begin={`${i * 0.5}s`} />
-              </circle>
-            ))}
-
-            {/* Curved connecting lines */}
-            <path d="M 10 45 Q 50 25 90 45" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.25', stroke: 'var(--primary-gold)', opacity: 0.65, fill: 'none' }}>
-              <animate attributeName="d" dur="10s" repeatCount="indefinite"
-                values="M 10 45 Q 50 25 90 45; M 10 45 Q 50 65 90 45; M 10 45 Q 50 25 90 45" />
-            </path>
-
-            <path d="M 20 55 Q 50 35 80 55" vectorEffect="non-scaling-stroke" style={{ strokeWidth: '0.2', stroke: 'var(--accent-green)', opacity: 0.6, fill: 'none' }}>
-              <animate attributeName="d" dur="11s" repeatCount="indefinite"
-                values="M 20 55 Q 50 35 80 55; M 20 55 Q 50 75 80 55; M 20 55 Q 50 35 80 55" />
-            </path>
-          </svg>
-        </div>
-
-        <div className="container">
-          <div className="hero-content">
-            <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
-              <Link href="/inscription" className="discount-badge discount-badge--hero">
-                <strong className="discount-badge__offer">25&nbsp;% de rabais</strong>
-                <span className="discount-badge__detail">sur votre première rencontre</span>
-              </Link>
-            </div>
-            <h1 className="pencil-title">Tuto+</h1>
-            <p className="hero-subtitle">
-              <span className="pencil-underline active">Excellence académique</span> à domicile.<br />
-              Votre <span className="pencil-circle">succès scolaire</span> commence ici.
-            </p>
-            <div className="location-badges">
-              <div className="location-badge">
-                <svg className="location-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Val-des-Monts
-              </div>
-              <div className="location-badge">
-                <svg className="location-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Gatineau
-              </div>
-              <div className="location-badge">
-                <svg className="location-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Longueuil
-              </div>
-              <div className="location-badge">
-                <svg className="location-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Brossard et les environs
-              </div>
-            </div>
-            <div style={{ marginTop: '2.5rem' }}>
-              <button onClick={scrollToRegistration} className="btn btn-primary btn-large">
-                Commencer Maintenant
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CinematicHero onStart={scrollToRegistration} />
 
       {/* Services Section */}
       <section id="services">
