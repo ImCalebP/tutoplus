@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CookieConsent from '@/components/CookieConsent';
 import PricingSection from '@/components/ui/pricing-4';
+import FloatingDotsCta from '@/components/ui/floating-dots-cta';
+import JourneySection from '@/components/ui/journey-section';
 
 export default function Home() {
   const [showStickyButton, setShowStickyButton] = useState(false);
@@ -376,71 +378,7 @@ export default function Home() {
       </section>
 
       {/* Process Section */}
-      <section id="demarche" style={{ background: 'white' }}>
-        <div className="container">
-          <div className="section-header">
-            <h2>Notre Démarche</h2>
-            <p className="section-subtitle">
-              Un processus simple et transparent pour commencer votre parcours vers la réussite
-            </p>
-          </div>
-
-          <div className="process-steps">
-            <div className="step">
-              <div className="step-number">1</div>
-              <div className="step-content">
-                <h4>Remplissez le Formulaire</h4>
-                <p>
-                  Complétez notre formulaire d'inscription en ligne avec vos informations et celles de l'élève.
-                  Précisez le service souhaité et votre adresse pour les services à domicile.
-                </p>
-              </div>
-            </div>
-
-            <div className="step">
-              <div className="step-number">2</div>
-              <div className="step-content">
-                <h4>Confirmation Rapide</h4>
-                <p>
-                  Nous vous contacterons dans les 24 heures pour confirmer votre demande,
-                  discuter de vos besoins spécifiques et vérifier nos disponibilités.
-                </p>
-              </div>
-            </div>
-
-            <div className="step">
-              <div className="step-number">3</div>
-              <div className="step-content">
-                <h4>Planification Personnalisée</h4>
-                <p>
-                  Ensemble, nous établirons un horaire adapté à votre emploi du temps.
-                  Nous discuterons des objectifs d'apprentissage et des matières à couvrir.
-                </p>
-              </div>
-            </div>
-
-            <div className="step">
-              <div className="step-number">4</div>
-              <div className="step-content">
-                <h4>Début du Parcours</h4>
-                <p>
-                  Démarrez vos séances de tutorat personnalisées et constatez les progrès.
-                  Nous maintenons une communication continue avec les parents pour suivre l'évolution.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-            <button onClick={scrollToRegistration} className="btn btn-secondary btn-large">
-              Commencer Maintenant
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </section>
+      <JourneySection onStart={scrollToRegistration} />
 
       {/* Registration CTA Section */}
       <section id="inscription">
@@ -653,13 +591,7 @@ export default function Home() {
       {/* Sticky Registration Button */}
       {showStickyButton && (
         <div className="sticky-register">
-          <button onClick={scrollToRegistration} className="btn btn-secondary">
-            S'inscrire
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 11l3 3L22 4" />
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-          </button>
+          <FloatingDotsCta label="Faire sa demande" onClick={scrollToRegistration} />
         </div>
       )}
       <CookieConsent />
