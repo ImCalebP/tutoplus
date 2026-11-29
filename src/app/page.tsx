@@ -200,7 +200,7 @@ export default function Home() {
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                       </svg>
                     </div>
-                    <h3 className="service-title" style={{ margin: 0, fontSize: '1.8rem' }}>Nouveau : Orthopédagogie</h3>
+                    <h3 className="service-title" style={{ margin: 0, fontSize: '1.8rem' }}>Orthopédagogie</h3>
                   </div>
                   <p className="service-description" style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>
                     Service spécialisé pour aider les élèves en difficulté à mieux comprendre et progresser à l'école. Travail en profondeur et développement de stratégies adaptées pour favoriser l'autonomie et la confiance.
@@ -268,8 +268,8 @@ export default function Home() {
               <span className="stat-label">Heures d'Expérience</span>
             </div>
             <div className="stat-item">
-              <span className="stat-number">5</span>
-              <span className="stat-label">Services Offerts</span>
+              <span className="stat-number">7</span>
+              <span className="stat-label">Services offerts</span>
             </div>
             <div className="stat-item">
               <span className="stat-number">4</span>

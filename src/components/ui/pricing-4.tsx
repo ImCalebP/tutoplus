@@ -57,15 +57,24 @@ export default function PricingSection() {
               aria-hidden={active !== index} inert={active !== index}
               className={styles.panel}>
               <p className={styles.modeDescription}>{mode.description}</p>
+              {index === 0 && (
+                <p className={styles.noFees}>
+                  <Check />
+                  <span><strong>Aucun frais supplémentaire en présentiel.</strong> Aucun frais de déplacement ni autre supplément ne s’ajoute au tarif horaire affiché.</span>
+                </p>
+              )}
               <div className={styles.grid}>
                 {plans.map((plan, planIndex) => (
                   <article key={plan.name} className={`${styles.card} ${planIndex === 1 ? styles.emphasized : ''}`}>
                     <div className={styles.cardHead}>
                       <span className={styles.format}>{mode.label}</span>
-                      <h3>{plan.name}</h3>
+                      <div className={styles.planHeading}>
+                        <span className={styles.planIcon}><ServiceIcon level={planIndex} /></span>
+                        <h3>{plan.name}</h3>
+                      </div>
                       <p className={styles.description}>{plan.description}</p>
-                      <p className={styles.price}><span>{plan.prices[index]}</span><span className={styles.currency}>&nbsp;$</span></p>
-                      <span className={styles.priceNote}>Dollars canadiens</span>
+                      <p className={styles.price}><span>{plan.prices[index]}</span><span className={styles.currency}>&nbsp;$</span><span className={styles.period}>/ heure</span></p>
+                      <span className={styles.priceNote}>Tarif horaire en dollars canadiens</span>
                     </div>
                     <ul className={styles.features}>
                       <li><Check />{index === 0 ? 'Séances à domicile' : 'Séances en visioconférence'}</li>
@@ -92,5 +101,19 @@ function Check() {
   return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" />
+  </svg>;
+}
+
+function ServiceIcon({ level }: { level: number }) {
+  return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {level === 0 ? <>
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+      <path d="M8 7h8M8 11h5" />
+    </> : level === 1 ? <>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2ZM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z" />
+    </> : <>
+      <path d="m2 9 10-5 10 5-10 5ZM6 11v6c3 3 9 3 12 0v-6M22 9v7" />
+    </>}
   </svg>;
 }

@@ -251,11 +251,11 @@ export default function InscriptionPage() {
                                         required
                                     >
                                         <option value="">Sélectionnez un service</option>
-                                        <option value="online">Primaire / Secondaire en ligne - 38$</option>
-                                        <option value="primaire">Primaire Présentiel - 43$</option>
-                                        <option value="secondaire">Secondaire Présentiel - 45$</option>
-                                        <option value="cegep_online">Cégep En Ligne - 40$</option>
-                                        <option value="cegep">Cégep Présentiel - 45$</option>
+                                        <option value="online">Primaire / Secondaire en ligne - 38 $ / heure</option>
+                                        <option value="primaire">Primaire Présentiel - 43 $ / heure</option>
+                                        <option value="secondaire">Secondaire Présentiel - 45 $ / heure</option>
+                                        <option value="cegep_online">Cégep En Ligne - 40 $ / heure</option>
+                                        <option value="cegep">Cégep Présentiel - 45 $ / heure</option>
                                         <option value="orthopedagogie">Orthopédagogie</option>
                                     </select>
                                 </div>
