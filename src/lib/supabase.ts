@@ -29,7 +29,9 @@ export interface Inscription {
     service: string
     address: string
     mental_health?: string
-    specifications?: string
+    specifications?: string | null
+    school_level?: string | null
+    subjects?: string | null
     status: InscriptionStatus
     contact_status: ContactStatus
     created_at: string

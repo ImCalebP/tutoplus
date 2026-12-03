@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import AcademicDetails from '@/components/AcademicDetails';
 import Image from 'next/image';
 import {
     createClient,
@@ -175,7 +176,7 @@ export default function TableauDeBordPage() {
                     <div className="dashboard-content">
                         {/* Status Card */}
                         <div className="status-card">
-                            <h2>Statut de votre inscription</h2>
+                            <h2>Statut de votre demande</h2>
                             <div
                                 className="status-badge"
                                 style={{
@@ -363,7 +364,7 @@ export default function TableauDeBordPage() {
 
                         {/* Inscription Details */}
                         <div className="details-card">
-                            <h2>Détails de votre inscription</h2>
+                            <h2>Détails de votre demande</h2>
                             <div className="details-grid">
                                 <div className="detail-item">
                                     <span className="detail-label">Nom du parent</span>
@@ -395,12 +396,7 @@ export default function TableauDeBordPage() {
                                         <span className="detail-value">{inscription.mental_health}</span>
                                     </div>
                                 )}
-                                {inscription.specifications && (
-                                    <div className="detail-item detail-item-full">
-                                        <span className="detail-label">Spécifications</span>
-                                        <span className="detail-value">{inscription.specifications}</span>
-                                    </div>
-                                )}
+                                <AcademicDetails request={inscription} />
                                 <div className="detail-item">
                                     <span className="detail-label">Date d'inscription</span>
                                     <span className="detail-value">
@@ -421,7 +417,7 @@ export default function TableauDeBordPage() {
                         <h2>Aucune inscription trouvée</h2>
                         <p>Vous n'avez pas encore soumis de demande d'inscription.</p>
                         <Link href="/inscription" className="btn btn-primary">
-                            Soumettre une inscription
+                            Faire sa demande
                         </Link>
                     </div>
                 )}

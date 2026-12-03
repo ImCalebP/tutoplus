@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import AcademicDetails from '@/components/AcademicDetails';
 import Image from 'next/image';
 import {
     createClient,
@@ -710,12 +711,7 @@ export default function AdminPage() {
                                                     <span className="detail-value">{selectedInscription.mental_health}</span>
                                                 </div>
                                             )}
-                                            {selectedInscription.specifications && (
-                                                <div className="detail-item detail-item-full">
-                                                    <span className="detail-label">Spécifications</span>
-                                                    <span className="detail-value">{selectedInscription.specifications}</span>
-                                                </div>
-                                            )}
+                                            <AcademicDetails request={selectedInscription} />
                                             <div className="detail-item">
                                                 <span className="detail-label">Date d'inscription</span>
                                                 <span className="detail-value">

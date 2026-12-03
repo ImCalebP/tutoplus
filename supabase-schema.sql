@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS inscriptions (
   address TEXT NOT NULL,
   mental_health TEXT,
   specifications TEXT,
+  school_level TEXT,
+  subjects TEXT,
   status TEXT DEFAULT 'en_attente' CHECK (status IN ('en_attente', 'approuve', 'refuse')),
   contact_status TEXT DEFAULT 'non_contacte' CHECK (contact_status IN ('non_contacte', 'contacte', 'en_discussion', 'finalise')),
   created_at TIMESTAMPTZ DEFAULT NOW(),

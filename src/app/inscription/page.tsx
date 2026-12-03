@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase';
+import { SCHOOL_LEVEL_GROUPS, isValidAcademicDetails, insertRequestWithAcademicDetails } from '@/lib/academic-details';
 
 export default function InscriptionPage() {
     const router = useRouter();
@@ -19,6 +20,8 @@ export default function InscriptionPage() {
         address: '',
         mentalHealth: '',
         specifications: '',
+        schoolLevel: '',
+        subjects: '',
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -38,6 +41,11 @@ export default function InscriptionPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+
+        if (!isValidAcademicDetails(formData.schoolLevel, formData.subjects)) {
+            setError('Choisissez le niveau scolaire et indiquez les matières à travailler (500 caractères maximum).');
+            return;
+        }
 
         // Validate passwords match
         if (formData.password !== formData.confirmPassword) {
@@ -110,17 +118,21 @@ export default function InscriptionPage() {
         }
 
         // 3. Create inscription record
-        const { error: inscriptionError } = await supabase.from('inscriptions').insert({
-            user_id: user.id,
-            parent_name: formData.parentName,
-            student_name: formData.studentName,
-            phone: formData.phone,
-            email: formData.email,
-            service: formData.service,
-            address: formData.address,
-            mental_health: formData.mentalHealth || null,
-            specifications: formData.specifications || null,
-        });
+        const { error: inscriptionError } = await insertRequestWithAcademicDetails(
+            payload => supabase.from('inscriptions').insert(payload),
+            {
+                user_id: user.id,
+                parent_name: formData.parentName,
+                student_name: formData.studentName,
+                phone: formData.phone,
+                email: formData.email,
+                service: formData.service,
+                address: formData.address,
+                mental_health: formData.mentalHealth || null,
+                specifications: formData.specifications || null,
+            },
+            { schoolLevel: formData.schoolLevel, subjects: formData.subjects },
+        );
 
         if (inscriptionError) {
             setError('Erreur lors de l\'inscription: ' + inscriptionError.message);
@@ -141,15 +153,16 @@ export default function InscriptionPage() {
                         <Link href="/" className="auth-logo">
                             <Image src="/logo.jpg" alt="Tuto+" width={60} height={60} style={{ borderRadius: '12px' }} />
                         </Link>
-                        <h1>Créer un compte</h1>
-                        <p className="auth-subtitle">Inscrivez-vous pour commencer votre parcours avec Tuto+</p>
+                        <h1>Faire sa demande</h1>
+                        <p className="auth-subtitle">Parlez-nous de votre enfant et du soutien dont il a besoin.</p>
                     </div>
 
-                    {error && <div className="auth-error">{error}</div>}
+                    {error && <div className="auth-error" role="alert">{error}</div>}
 
                     <form onSubmit={handleSubmit} className="auth-form">
                         <div className="form-section">
-                            <h3 className="form-section-title">Informations de connexion</h3>
+                            <h3 className="form-section-title">Votre accès au suivi de la demande</h3>
+                            <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>Votre courriel et votre mot de passe vous permettront de suivre votre demande dans votre espace parent.</p>
                             <div className="form-row">
                                 <div className="form-group">
                                     <label className="form-label" htmlFor="email">Courriel *</label>
@@ -275,6 +288,31 @@ export default function InscriptionPage() {
                                 />
                             </div>
 
+                        </div>
+
+                        <div className="form-section">
+                            <h3 className="form-section-title">Les besoins scolaires de votre enfant</h3>
+                            <div className="form-group">
+                                <label className="form-label" htmlFor="schoolLevel">Niveau scolaire actuel *</label>
+                                <select id="schoolLevel" name="schoolLevel" className="form-select"
+                                    value={formData.schoolLevel} onChange={handleChange} required>
+                                    <option value="">Choisissez le niveau scolaire</option>
+                                    {SCHOOL_LEVEL_GROUPS.map(group => (
+                                        <optgroup key={group.label} label={group.label}>
+                                            {group.levels.map(level => <option key={level} value={level}>{level}</option>)}
+                                        </optgroup>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label className="form-label" htmlFor="subjects">Matières à travailler *</label>
+                                <p id="subjects-hint" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Indiquez une ou plusieurs matières et, si vous le souhaitez, les notions à revoir.</p>
+                                <textarea id="subjects" name="subjects" className="form-textarea" rows={3}
+                                    placeholder="Ex. : mathématiques (fractions), français (lecture et écriture)."
+                                    value={formData.subjects} onChange={handleChange}
+                                    aria-describedby="subjects-hint" maxLength={500} required />
+                            </div>
+
                             <div className="form-group">
                                 <label className="form-label" htmlFor="mentalHealth">Besoins particuliers (optionnel)</label>
                                 <input
@@ -289,12 +327,12 @@ export default function InscriptionPage() {
                             </div>
 
                             <div className="form-group">
-                                <label className="form-label" htmlFor="specifications">Spécifications additionnelles (optionnel)</label>
+                                <label className="form-label" htmlFor="specifications">Précisions sur la demande (optionnel)</label>
                                 <textarea
                                     id="specifications"
                                     name="specifications"
                                     className="form-textarea"
-                                    placeholder="Parlez-nous de vos besoins spécifiques, matières à couvrir, objectifs académiques, etc."
+                                    placeholder="Précisez vos objectifs, vos disponibilités ou toute information utile."
                                     value={formData.specifications}
                                     onChange={handleChange}
                                 />
@@ -330,7 +368,7 @@ export default function InscriptionPage() {
                             style={{ width: '100%' }}
                             disabled={loading}
                         >
-                            {loading ? 'Création en cours...' : 'Créer mon compte et soumettre'}
+                            {loading ? 'Envoi de la demande…' : 'Envoyer ma demande'}
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                             </svg>
