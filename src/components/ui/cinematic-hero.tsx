@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
-import FloatingDotsCta from "./floating-dots-cta";
+import { FloatingDotsLink } from "./floating-dots-cta";
 import styles from "./cinematic-hero.module.css";
 
 const regions = ["Val-des-Monts", "Gatineau", "Longueuil", "Brossard et les environs"];
 const services = ["Tutorat à domicile", "Primaire", "Secondaire", "CÉGEP", "En ligne", "Orthopédagogie"];
 
-export default function CinematicHero({ onStart }: { onStart: () => void }) {
+export default function CinematicHero() {
   const stage = useRef<HTMLElement>(null);
   const magnetic = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -120,7 +120,7 @@ export default function CinematicHero({ onStart }: { onStart: () => void }) {
           </ul>
           <div className={styles.action}>
             <div ref={magnetic} className={styles.magnetic} onPointerMove={moveButton} onPointerLeave={resetButton} onBlur={resetButton}>
-              <FloatingDotsCta label="Faire sa demande" onClick={onStart} />
+              <FloatingDotsLink href="/inscription" label="Faire sa demande" />
             </div>
           </div>
           <a href="#services" className={styles.explore}>Découvrir nos services <span aria-hidden="true">↓</span></a>
