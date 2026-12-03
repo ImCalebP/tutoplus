@@ -41,8 +41,8 @@ export default function SignInCard({ email, password, error, loading, onEmailCha
     if (!rect) return;
     const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / element.offsetWidth - .5) * 2));
     const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / element.offsetHeight - .5) * 2));
-    element.style.setProperty('--tilt-x', (-y * 10).toFixed(2) + 'deg');
-    element.style.setProperty('--tilt-y', (x * 10).toFixed(2) + 'deg');
+    element.style.setProperty('--tilt-x', (-y * 4).toFixed(2) + 'deg');
+    element.style.setProperty('--tilt-y', (x * 4).toFixed(2) + 'deg');
   };
 
   return (
