@@ -1,34 +1,34 @@
 .page {
   min-height: 100svh;
-  padding: 0 clamp(20px, 5vw, 80px) 32px;
+  padding: 0 clamp(20px, 5vw, 80px) 24px;
   background: radial-gradient(ellipse at 9% 60%, #d9e5d780, transparent 55%), #f5f6f0;
   color: #244d35;
   isolation: isolate;
 }
-.header { max-width: 1240px; margin: auto; min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.header { max-width: 1240px; margin: auto; min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #2d5f41; font-family: 'Poppins', sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -.04em; }
 .brand img { border-radius: 10px; }
 .plus { color: #a17b27; }
 .back { display: inline-flex; align-items: center; gap: 10px; color: #526652; font-size: .8125rem; text-decoration: none; }
 .back:hover { color: #244d35; }
-.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, .85fr); align-items: center; gap: clamp(32px, 6vw, 88px); max-width: 1140px; margin: 10px auto 0; }
-.mapArea { position: relative; min-width: 0; animation: arrive 750ms ease both; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, .85fr); align-items: center; gap: clamp(32px, 6vw, 88px); max-width: 1140px; margin: 8px auto 0; }
+.mapArea { padding: 0; position: relative; min-width: 0; animation: arrive 750ms ease both; }
 .eyebrow { color: #6b785f; font-size: .6875rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 14px; }
 .mapArea h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.2; color: #2d5f41; margin: 0 0 16px; text-wrap: balance; }
 .intro { color: #61705e; font-size: .875rem; line-height: 1.7; margin: 0; }
-.map { width: 100%; height: auto; max-height: 465px; object-fit: contain; display: block; margin: -12px auto -4px; }
+.map { width: 100%; height: auto; max-height: 420px; object-fit: contain; display: block; margin: -12px auto -4px; }
 .mapNote { color: #61705e; font-size: .6875rem; margin: 0; line-height: 1.7; display: flex; align-items: center; gap: 8px; }
 .mapNote > span { width: 6px; height: 6px; border-radius: 50%; background: #b18a30; flex: none; }
-.formArea { min-width: 0; width: 100%; max-width: 430px; justify-self: end; perspective: 1400px; animation: arrive 850ms 100ms ease both; }
+.formArea { padding: 0; overflow: visible; min-width: 0; width: 100%; max-width: 430px; justify-self: end; perspective: 1400px; animation: arrive 850ms 100ms ease both; }
 .card { --tilt-x: 0deg; --tilt-y: 0deg; position: relative; padding: 1px; border-radius: 24px; background: linear-gradient(135deg, #95b19c, #3e6952 40%, #c4a34c); transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform 400ms ease; box-shadow: 0 24px 70px -28px #193b3266; }
 .card:focus-within { transform: none; }
-.cardInner { position: relative; overflow: hidden; border-radius: 23px; padding: clamp(26px, 3vw, 38px); background: linear-gradient(145deg, #254d3eea, #143b2ff5); backdrop-filter: blur(24px); }
+.cardInner { position: relative; overflow: hidden; border-radius: 23px; padding: clamp(26px, 2.5vw, 30px); background: linear-gradient(145deg, #254d3eea, #143b2ff5); backdrop-filter: blur(24px); }
 .cardInner::before { content: ''; position: absolute; pointer-events: none; top: 0; left: -50%; width: 50%; height: 1px; background: linear-gradient(90deg, transparent, #f2d98e, transparent); animation: lightPass 4s ease-in-out 3; }
-.emblem { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 24px; border: 1px solid #e0ca8150; border-radius: 12px; background: #ffffff06; color: #e2c773; }
+.emblem { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; border: 1px solid #e0ca8150; border-radius: 12px; background: #ffffff06; color: #e2c773; }
 .cardEyebrow { margin: 0 0 10px; color: #d6bd78; font-size: .6875rem; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; }
 .card h1 { margin: 0 0 12px; font-family: 'Poppins', sans-serif; font-size: clamp(1.6rem, 2.3vw, 2rem); font-weight: 600; line-height: 1.22; letter-spacing: -.045em; color: #fffdf6; background: none; -webkit-text-fill-color: currentColor; text-wrap: balance; }
-.subtitle { color: #c3d2c7; font-size: .8125rem; line-height: 1.7; margin: 0 0 28px; }
-.form { display: flex; flex-direction: column; gap: 20px; }
+.subtitle { color: #c3d2c7; font-size: .8125rem; line-height: 1.7; margin: 0 0 20px; }
+.form { display: flex; flex-direction: column; gap: 16px; }
 .field label { display: block; color: #e3ece3; font-size: .75rem; font-weight: 500; margin-bottom: 8px; }
 .inputWrap { display: flex; align-items: center; position: relative; border: 1px solid #c3d8c630; border-radius: 10px; background: #ffffff06; transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease; }
 .inputWrap:focus-within { border-color: #d3b75f; background: #ffffff0a; box-shadow: 0 0 0 3px #d3b75f18; }
@@ -45,11 +45,11 @@
 .submit:active:not(:disabled) { transform: translateY(0); }
 .submit:disabled { opacity: .7; cursor: wait; }
 .spinner { width: 16px; height: 16px; border: 2px solid #244d3540; border-top-color: #244d35; border-radius: 50%; animation: spin 800ms linear infinite; }
-.signup { display: flex; flex-direction: column; align-items: center; gap: 6px; border-top: 1px solid #c3d8c625; padding-top: 22px; margin-top: 4px; font-size: .75rem; color: #b4c9ba; }
+.signup { display: flex; flex-direction: column; align-items: center; gap: 6px; border-top: 1px solid #c3d8c625; padding-top: 16px; margin-top: 0; font-size: .75rem; color: #b4c9ba; }
 .signup a { color: #f3dfa9; text-decoration: none; padding: 4px; font-size: .8125rem; font-weight: 500; }
 .signup a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .error { padding: 12px 14px; border: 1px solid #e6b2a8; border-radius: 8px; color: #702c22; background: #fff0eb; font-size: .8125rem; line-height: 1.5; margin: 0 0 20px; }
-.privacy { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: .6875rem; }
+.privacy { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: .6875rem; }
 .privacy a { color: #61705e; text-decoration: none; padding: 4px 0; }
 .privacy a:hover { text-decoration: underline; }
 .page a:focus-visible, .page button:focus-visible { outline: 2px solid #b38b2d; outline-offset: 5px; }
