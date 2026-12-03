@@ -35,9 +35,14 @@ export default function SignInCard({ email, password, error, loading, onEmailCha
   };
   const tilt = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--tilt-x', ((.5 - (event.clientY - rect.top) / rect.height) * 3).toFixed(2) + 'deg');
-    event.currentTarget.style.setProperty('--tilt-y', (((event.clientX - rect.left) / rect.width - .5) * 3).toFixed(2) + 'deg');
+    // Measure the stationary parent so the tilted card does not shift its own pointer reference.
+    const element = event.currentTarget;
+    const rect = element.parentElement?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / element.offsetWidth - .5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / element.offsetHeight - .5) * 2));
+    element.style.setProperty('--tilt-x', (-y * 10).toFixed(2) + 'deg');
+    element.style.setProperty('--tilt-y', (x * 10).toFixed(2) + 'deg');
   };
 
   return (

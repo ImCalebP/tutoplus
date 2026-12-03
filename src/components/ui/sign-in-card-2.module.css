@@ -19,8 +19,11 @@
 .map { width: 100%; height: auto; max-height: 420px; object-fit: contain; display: block; margin: -12px auto -4px; }
 .mapNote { color: #61705e; font-size: .6875rem; margin: 0; line-height: 1.7; display: flex; align-items: center; gap: 8px; }
 .mapNote > span { width: 6px; height: 6px; border-radius: 50%; background: #b18a30; flex: none; }
-.formArea { padding: 0; overflow: visible; min-width: 0; width: 100%; max-width: 430px; justify-self: end; perspective: 1400px; animation: arrive 850ms 100ms ease both; }
+.formArea { padding: 0; overflow: visible; min-width: 0; width: 100%; max-width: 430px; justify-self: end; perspective: 1000px; animation: arrive 850ms 100ms ease both; }
 .card { --tilt-x: 0deg; --tilt-y: 0deg; position: relative; padding: 1px; border-radius: 24px; background: linear-gradient(135deg, #95b19c, #3e6952 40%, #c4a34c); transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform 400ms ease; box-shadow: 0 24px 70px -28px #193b3266; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transition-duration: 160ms; }
+}
 .card:focus-within { transform: none; }
 .cardInner { position: relative; overflow: hidden; border-radius: 23px; padding: clamp(26px, 2.5vw, 30px); background: linear-gradient(145deg, #254d3eea, #143b2ff5); backdrop-filter: blur(24px); }
 .cardInner::before { content: ''; position: absolute; pointer-events: none; top: 0; left: -50%; width: 50%; height: 1px; background: linear-gradient(90deg, transparent, #f2d98e, transparent); animation: lightPass 4s ease-in-out 3; }
