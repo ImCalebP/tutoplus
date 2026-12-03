@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import styles from './request.module.css';
 import { createClient } from '@/lib/supabase';
 import { SCHOOL_LEVEL_GROUPS, isValidAcademicDetails, insertRequestWithAcademicDetails } from '@/lib/academic-details';
 
@@ -146,31 +147,52 @@ export default function InscriptionPage() {
     };
 
     return (
-        <main className="auth-page">
-            <div className="auth-container auth-container-wide">
-                <div className="auth-card auth-card-wide">
-                    <div className="auth-header">
-                        <Link href="/" className="auth-logo">
-                            <Image src="/logo.jpg" alt="Tuto+" width={60} height={60} style={{ borderRadius: '12px' }} />
-                        </Link>
+        <main className={styles.page}>
+            <header className={styles.header}>
+                <Link href="/" className={styles.brand} aria-label="Tuto+ — Accueil">
+                    <Image src="/logo.jpg" alt="" width={42} height={42} />
+                    <span>Tuto<span className={styles.plus}>+</span></span>
+                </Link>
+                <Link href="/connexion" className={styles.login}>Déjà un compte? <span>Se connecter ↗</span></Link>
+            </header>
+            <div className={styles.layout}>
+                <aside className={styles.coverage} aria-labelledby="coverage-title">
+                    <div className={styles.coverageInner}>
+                        <p className={styles.eyebrow}>L’accompagnement Tuto+</p>
+                        <h2 id="coverage-title">Un premier pas.<br /><span>De nouveaux progrès.</span></h2>
+                        <p className={styles.intro}>Un soutien adapté à votre enfant, à domicile dans nos quatre régions ou en ligne.</p>
+                        <Image className={styles.map} src="/quebec-service-regions.svg" width={560} height={550}
+                            alt="Carte du Québec blanche au contour vert, indiquant Val-des-Monts, Gatineau, Longueuil et Brossard." />
+                        <p className={styles.mapCaption}>Val-des-Monts · Gatineau · Longueuil<br />Brossard et les environs</p>
+                        <div className={styles.next}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4z M8 8h8 M8 12h5" /></svg>
+                            <div><strong>Et après votre demande?</strong><p>Notre équipe vous contacte pour discuter de vos besoins et organiser l’accompagnement.</p></div>
+                        </div>
+                    </div>
+                </aside>
+                <div className={styles.panel}>
+                    <div className={styles.formHeader}>
+                        <p className={styles.eyebrow}>Votre parcours commence ici</p>
                         <h1>Faire sa demande</h1>
-                        <p className="auth-subtitle">Parlez-nous de votre enfant et du soutien dont il a besoin.</p>
+                        <p>Parlez-nous de votre enfant et du soutien dont il a besoin. Nous prendrons le relais avec vous.</p>
+                        <span className={styles.requiredNote}>Les champs marqués d’un * sont obligatoires.</span>
                     </div>
 
-                    {error && <div className="auth-error" role="alert">{error}</div>}
+                    {error && <div className={styles.error} role="alert">{error}</div>}
 
-                    <form onSubmit={handleSubmit} className="auth-form">
-                        <div className="form-section">
-                            <h3 className="form-section-title">Votre accès au suivi de la demande</h3>
-                            <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>Votre courriel et votre mot de passe vous permettront de suivre votre demande dans votre espace parent.</p>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="email">Courriel *</label>
+                    <form onSubmit={handleSubmit} className={styles.form} aria-busy={loading}>
+                        <div className={styles.section}>
+                            <h2 className={styles.sectionTitle}><span aria-hidden="true">01</span>Votre espace parent</h2>
+                            <p className={styles.sectionHint}>Votre courriel et votre mot de passe vous permettront de suivre votre demande dans votre espace parent.</p>
+                            <div className={styles.row}>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="email">Courriel *</label>
                                     <input
                                         type="email"
+                                        autoComplete="email"
                                         id="email"
                                         name="email"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="marie@example.com"
                                         value={formData.email}
                                         onChange={handleChange}
@@ -178,27 +200,29 @@ export default function InscriptionPage() {
                                     />
                                 </div>
                             </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="password">Mot de passe *</label>
+                            <div className={styles.row}>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="password">Mot de passe *</label>
                                     <input
                                         type="password"
+                                        autoComplete="new-password"
                                         id="password"
                                         name="password"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="Minimum 6 caractères"
                                         value={formData.password}
                                         onChange={handleChange}
                                         required
                                     />
                                 </div>
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="confirmPassword">Confirmer le mot de passe *</label>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="confirmPassword">Confirmer le mot de passe *</label>
                                     <input
                                         type="password"
+                                        autoComplete="new-password"
                                         id="confirmPassword"
                                         name="confirmPassword"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="Confirmez votre mot de passe"
                                         value={formData.confirmPassword}
                                         onChange={handleChange}
@@ -208,29 +232,29 @@ export default function InscriptionPage() {
                             </div>
                         </div>
 
-                        <div className="form-section">
-                            <h3 className="form-section-title">Informations personnelles</h3>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="parentName">Nom complet du parent *</label>
+                        <div className={styles.section}>
+                            <h2 className={styles.sectionTitle}><span aria-hidden="true">02</span>Vous et votre enfant</h2>
+                            <div className={styles.row}>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="parentName">Nom complet du parent *</label>
                                     <input
                                         type="text"
                                         id="parentName"
                                         name="parentName"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="Marie Tremblay"
                                         value={formData.parentName}
                                         onChange={handleChange}
                                         required
                                     />
                                 </div>
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="studentName">Nom complet de l'élève *</label>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="studentName">Nom complet de l'élève *</label>
                                     <input
                                         type="text"
                                         id="studentName"
                                         name="studentName"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="Thomas Tremblay"
                                         value={formData.studentName}
                                         onChange={handleChange}
@@ -239,26 +263,26 @@ export default function InscriptionPage() {
                                 </div>
                             </div>
 
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="phone">Numéro de téléphone *</label>
+                            <div className={styles.row}>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="phone">Numéro de téléphone *</label>
                                     <input
                                         type="tel"
                                         id="phone"
                                         name="phone"
-                                        className="form-input"
+                                        className={styles.input}
                                         placeholder="(819) 555-0123"
                                         value={formData.phone}
                                         onChange={handleChange}
                                         required
                                     />
                                 </div>
-                                <div className="form-group">
-                                    <label className="form-label" htmlFor="service">Service choisi *</label>
+                                <div className={styles.field}>
+                                    <label className={styles.label} htmlFor="service">Service choisi *</label>
                                     <select
                                         id="service"
                                         name="service"
-                                        className="form-select"
+                                        className={styles.input}
                                         value={formData.service}
                                         onChange={handleChange}
                                         required
@@ -274,13 +298,13 @@ export default function InscriptionPage() {
                                 </div>
                             </div>
 
-                            <div className="form-group">
-                                <label className="form-label" htmlFor="address">Adresse de domicile *</label>
+                            <div className={styles.field}>
+                                <label className={styles.label} htmlFor="address">Adresse de domicile *</label>
                                 <input
                                     type="text"
                                     id="address"
                                     name="address"
-                                    className="form-input"
+                                    className={styles.input}
                                     placeholder="123 Rue Principale, Val-des-Monts, QC"
                                     value={formData.address}
                                     onChange={handleChange}
@@ -290,11 +314,11 @@ export default function InscriptionPage() {
 
                         </div>
 
-                        <div className="form-section">
-                            <h3 className="form-section-title">Les besoins scolaires de votre enfant</h3>
-                            <div className="form-group">
-                                <label className="form-label" htmlFor="schoolLevel">Niveau scolaire actuel *</label>
-                                <select id="schoolLevel" name="schoolLevel" className="form-select"
+                        <div className={styles.section}>
+                            <h2 className={styles.sectionTitle}><span aria-hidden="true">03</span>Ses besoins scolaires</h2>
+                            <div className={styles.field}>
+                                <label className={styles.label} htmlFor="schoolLevel">Niveau scolaire actuel *</label>
+                                <select id="schoolLevel" name="schoolLevel" className={styles.input}
                                     value={formData.schoolLevel} onChange={handleChange} required>
                                     <option value="">Choisissez le niveau scolaire</option>
                                     {SCHOOL_LEVEL_GROUPS.map(group => (
@@ -304,34 +328,34 @@ export default function InscriptionPage() {
                                     ))}
                                 </select>
                             </div>
-                            <div className="form-group">
-                                <label className="form-label" htmlFor="subjects">Matières à travailler *</label>
-                                <p id="subjects-hint" style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>Indiquez une ou plusieurs matières et, si vous le souhaitez, les notions à revoir.</p>
-                                <textarea id="subjects" name="subjects" className="form-textarea" rows={3}
+                            <div className={styles.field}>
+                                <label className={styles.label} htmlFor="subjects">Matières à travailler *</label>
+                                <p id="subjects-hint" className={styles.hint}>Indiquez une ou plusieurs matières et, si vous le souhaitez, les notions à revoir.</p>
+                                <textarea id="subjects" name="subjects" className={styles.textarea} rows={3}
                                     placeholder="Ex. : mathématiques (fractions), français (lecture et écriture)."
                                     value={formData.subjects} onChange={handleChange}
                                     aria-describedby="subjects-hint" maxLength={500} required />
                             </div>
 
-                            <div className="form-group">
-                                <label className="form-label" htmlFor="mentalHealth">Besoins particuliers (optionnel)</label>
+                            <div className={styles.field}>
+                                <label className={styles.label} htmlFor="mentalHealth">Besoins particuliers (optionnel)</label>
                                 <input
                                     type="text"
                                     id="mentalHealth"
                                     name="mentalHealth"
-                                    className="form-input"
+                                    className={styles.input}
                                     placeholder="TDAH, dyslexie, anxiété, etc."
                                     value={formData.mentalHealth}
                                     onChange={handleChange}
                                 />
                             </div>
 
-                            <div className="form-group">
-                                <label className="form-label" htmlFor="specifications">Précisions sur la demande (optionnel)</label>
+                            <div className={styles.field}>
+                                <label className={styles.label} htmlFor="specifications">Précisions sur la demande (optionnel)</label>
                                 <textarea
                                     id="specifications"
                                     name="specifications"
-                                    className="form-textarea"
+                                    className={styles.textarea}
                                     placeholder="Précisez vos objectifs, vos disponibilités ou toute information utile."
                                     value={formData.specifications}
                                     onChange={handleChange}
@@ -339,9 +363,9 @@ export default function InscriptionPage() {
                             </div>
                         </div>
 
-                        <div className="form-section">
-                            <div className="form-group">
-                                <label className="checkbox-label">
+                        <div className={styles.section}>
+                            <div className={styles.field}>
+                                <label className={styles.terms}>
                                     <input
                                         type="checkbox"
                                         checked={acceptTerms}
@@ -350,11 +374,11 @@ export default function InscriptionPage() {
                                     />
                                     <span>
                                         J'accepte les{' '}
-                                        <Link href="/conditions-utilisation" target="_blank" className="auth-link">
+                                        <Link href="/conditions-utilisation" target="_blank" className={styles.link}>
                                             conditions d'utilisation
                                         </Link>{' '}
                                         et la{' '}
-                                        <Link href="/politique-de-confidentialite" target="_blank" className="auth-link">
+                                        <Link href="/politique-de-confidentialite" target="_blank" className={styles.link}>
                                             politique de confidentialité
                                         </Link>
                                     </span>
@@ -364,26 +388,25 @@ export default function InscriptionPage() {
 
                         <button
                             type="submit"
-                            className="btn btn-primary btn-large"
-                            style={{ width: '100%' }}
+                            className={styles.submit}
                             disabled={loading}
                         >
                             {loading ? 'Envoi de la demande…' : 'Envoyer ma demande'}
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
                             </svg>
                         </button>
                     </form>
 
-                    <div className="auth-footer">
+                    <div className={styles.footer}>
                         <p>
                             Déjà un compte?{' '}
-                            <Link href="/connexion" className="auth-link">
+                            <Link href="/connexion" className={styles.link}>
                                 Se connecter
                             </Link>
                         </p>
-                        <p style={{ marginTop: '1rem' }}>
-                            <Link href="/" className="auth-link">
+                        <p>
+                            <Link href="/" className={styles.link}>
                                 ← Retour à l'accueil
                             </Link>
                         </p>
