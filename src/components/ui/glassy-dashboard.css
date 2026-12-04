@@ -1,8 +1,8 @@
 /* Adapted from the glassy dashboard supplied for the Tuto+ administration workspace. */
 .gd-admin {
   --gd-ink: #29372e; --gd-muted: #576357; --gd-line: #66705730;
-  --gd-rim: #fffef2a8; --gd-gloss: #fffef574; --gd-frame: #f0eee0a6;
-  --gd-rail: #e9e7d6c2; --gd-card: #fbfaefb5; --gd-inner: #ffffff55;
+  --gd-rim: #fffef2a8; --gd-gloss: #fffef574; --gd-frame: #f0eee0c7;
+  --gd-rail: #e9e7d6c2; --gd-card: #fbfaefc7; --gd-inner: #ffffff55;
   --gd-raised: #fffdf1e8; --gd-surface: #f5f2e5; --gd-green: #2f6046;
   --gd-primary-ink: #fffef7; --gd-focus: #876b21; --gd-track: #70795624;
   --gd-shadow: 41 49 30;
@@ -272,3 +272,15 @@
 
 .gd-admin .gd-dialog { padding: 0; border: 0; background: transparent; color: var(--gd-ink); max-width: calc(100vw - 24px); width: 560px; max-height: 90dvh; margin: auto; overflow: visible; border-radius: 24px; }
 .gd-admin .gd-dialog::backdrop { background: #15291eb3; backdrop-filter: blur(5px); }
+
+/* Reset public-site gradient typography inside the admin workspace. */
+.gd-admin h1, .gd-admin .stat-number {
+  background-image: none; background-clip: border-box; -webkit-background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+}
+.gd-admin .gd-table-scroll { position: relative; }
+.gd-admin .gd-sr { left: 0; top: 0; }
+/* Keep legacy status colors readable on dark panels. */
+.gd-admin[data-theme="dark"] .status-pill { background: #e5eddf !important; color: #294536 !important; }
+.gd-admin[data-theme="dark"] .contact-btn:not(.active) { background: #eef0e4 !important; }
+.gd-admin .btn-delete { -webkit-text-fill-color: currentColor; }

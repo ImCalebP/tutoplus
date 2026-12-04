@@ -44,12 +44,13 @@ export function DashboardDialog({ children, onClose }: { children: ReactNode; on
     onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>{children}</dialog>;
 }
 
-export default function GlassyDashboard({ activeView, onViewChange, query, onQueryChange, onLogout, pendingCount, children }: {
+export default function GlassyDashboard({ activeView, onViewChange, query, onQueryChange, onLogout, onPending, pendingCount, children }: {
   activeView: AdminView;
   onViewChange: (view: AdminView) => void;
   query: string;
   onQueryChange: (query: string) => void;
   onLogout: () => void;
+  onPending: () => void;
   pendingCount: number;
   children: ReactNode;
 }) {
@@ -87,7 +88,7 @@ export default function GlassyDashboard({ activeView, onViewChange, query, onQue
         <main className="gd-stage" id="admin-workspace" ref={workspace}>
           <header className="gd-view-head">
             <div><p className="gd-eyebrow">Votre espace de gestion</p><h1>{view.label}</h1><p>{view.subtitle}</p></div>
-            <button type="button" className="gd-pending" onClick={() => onViewChange('inscriptions')}><span aria-hidden="true" />{pendingCount} en attente<DashboardIcon name="arrow" /></button>
+            <button type="button" className="gd-pending" onClick={onPending}><span aria-hidden="true" />{pendingCount} en attente<DashboardIcon name="arrow" /></button>
           </header>
           <div className="gd-content" key={activeView}>{children}</div>
         </main>

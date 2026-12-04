@@ -532,7 +532,7 @@ export default function AdminPage() {
     return (
         <GlassyDashboard activeView={activeTab} onViewChange={selectView} query={searchQuery}
             onQueryChange={value => { setSearchQuery(value); if (activeTab === 'overview') setActiveTab('inscriptions'); }}
-            onLogout={handleLogout} pendingCount={inscriptions.filter(item => item.status === 'en_attente').length}>
+            onLogout={handleLogout} onPending={() => { setFilter('en_attente'); selectView('inscriptions'); }} pendingCount={inscriptions.filter(item => item.status === 'en_attente').length}>
                 {activeTab === 'overview' ? (
                     <AdminOverview inscriptions={inscriptions} profileCount={profiles.length} tutorCount={tutors.length}
                         sessions={allSessions} onViewChange={selectView} serviceLabel={getServiceLabel}
