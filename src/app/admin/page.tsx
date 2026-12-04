@@ -11,6 +11,7 @@ import {
     ContactStatus,
     InscriptionStatus,
     statusLabels,
+    inscriptionStatusOrder,
     contactStatusLabels,
     contactStatusColors,
     inscriptionStatusColors,
@@ -35,6 +36,8 @@ export default function AdminPage() {
     const [profiles, setProfiles] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedInscription, setSelectedInscription] = useState<Inscription | null>(null);
+    const [statusError, setStatusError] = useState('');
+    const [statusUpdating, setStatusUpdating] = useState(false);
     const [filter, setFilter] = useState<'all' | InscriptionStatus>('all');
     const [currentUserEmail, setCurrentUserEmail] = useState('');
     const [tutors, setTutors] = useState<any[]>([]);
@@ -147,17 +150,29 @@ export default function AdminPage() {
     // --- Inscription Actions ---
 
     const updateInscriptionStatus = async (id: string, status: InscriptionStatus) => {
-        const supabase = createClient();
-        const { error } = await supabase
-            .from('inscriptions')
-            .update({ status, updated_at: new Date().toISOString() })
-            .eq('id', id);
+        if (statusUpdating) return;
+        setStatusError('');
+        setStatusUpdating(true);
+        try {
+            const supabase = createClient();
+            const { data, error } = await supabase
+                .from('inscriptions')
+                .update({ status, updated_at: new Date().toISOString() })
+                .eq('id', id)
+                .select('id, status, updated_at')
+                .single();
 
-        if (!error) {
-            setInscriptions(inscriptions.map(i => i.id === id ? { ...i, status } : i));
-            if (selectedInscription?.id === id) {
-                setSelectedInscription({ ...selectedInscription, status });
-            }
+            if (error) throw error;
+            if (!data) throw new Error('La demande n’a pas pu être mise à jour.');
+            setInscriptions(previous => previous.map(item => item.id === id ? { ...item, ...data } : item));
+            setSelectedInscription(previous => previous?.id === id ? { ...previous, ...data } : previous);
+        } catch (error) {
+            const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+            setStatusError(code === '23514' && status === 'contrat_envoye'
+                ? 'Le statut « Contrat envoyé » doit être activé dans la base de données. La demande conserve son état précédent.'
+                : 'Impossible de modifier le statut. La demande conserve son état précédent. Veuillez réessayer.');
+        } finally {
+            setStatusUpdating(false);
         }
     };
 
@@ -536,7 +551,7 @@ export default function AdminPage() {
                 {activeTab === 'overview' ? (
                     <AdminOverview inscriptions={inscriptions} profileCount={profiles.length} tutorCount={tutors.length}
                         sessions={allSessions} onViewChange={selectView} serviceLabel={getServiceLabel}
-                        onRequestSelect={request => { setSelectedInscription(request); selectView('inscriptions'); }} />
+                        onRequestSelect={request => { setStatusError(''); setSelectedInscription(request); selectView('inscriptions'); }} />
                 ) : activeTab === 'inscriptions' ? (
                     <>
                         {/* EXISTING INSCRIPTION DASHBOARD CODE */}
@@ -555,6 +570,10 @@ export default function AdminPage() {
                                 <span className="stat-number">{inscriptions.filter(i => i.status === 'en_attente').length}</span>
                                 <span className="stat-label">En attente</span>
                             </div>
+                            <div className="stat-card stat-contract">
+                                <span className="stat-number">{inscriptions.filter(i => i.status === 'contrat_envoye').length}</span>
+                                <span className="stat-label">Contrat envoyé</span>
+                            </div>
                             <div className="stat-card stat-approved">
                                 <span className="stat-number">{inscriptions.filter(i => i.status === 'approuve').length}</span>
                                 <span className="stat-label">Approuvées</span>
@@ -567,11 +586,11 @@ export default function AdminPage() {
 
                         {/* Filter */}
                         <div className="admin-filter">
-                            {['all', 'en_attente', 'approuve', 'refuse'].map(f => (
+                            {(['all', ...inscriptionStatusOrder] as const).map(f => (
                                 <button
                                     key={f}
                                     className={`filter-btn ${filter === f ? 'active' : ''}`}
-                                    onClick={() => setFilter(f as any)}
+                                    onClick={() => setFilter(f)}
                                 >
                                     {f === 'all' ? 'Toutes' : statusLabels[f as InscriptionStatus]}
                                 </button>
@@ -591,8 +610,8 @@ export default function AdminPage() {
                                             role="button"
                                             tabIndex={0}
                                             aria-pressed={selectedInscription?.id === inscription.id}
-                                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedInscription(inscription); } }}
-                                            onClick={() => setSelectedInscription(inscription)}
+                                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedInscription(inscription); setStatusError(''); } }}
+                                            onClick={() => { setSelectedInscription(inscription); setStatusError(''); }}
                                         >
                                             <div className="inscription-header">
                                                 <div className="contact-indicator" style={{ backgroundColor: contactStatusColors[inscription.contact_status] }} />
@@ -641,12 +660,23 @@ export default function AdminPage() {
 
                                     {/* Inscription Status Actions */}
                                     <div className="detail-section">
-                                        <h3>Actions</h3>
-                                        <div className="action-buttons">
+                                        <h3>État de la demande</h3>
+                                        {statusError && <p className="gd-status-error" role="alert">{statusError}</p>}
+                                        <div className="action-buttons" aria-busy={statusUpdating}>
+                                            <button
+                                                type="button"
+                                                className="btn btn-contract"
+                                                title="Marquer le contrat comme envoyé"
+                                                onClick={() => updateInscriptionStatus(selectedInscription.id, 'contrat_envoye')}
+                                                disabled={statusUpdating || selectedInscription.status === 'contrat_envoye'}
+                                            >
+                                                <DashboardIcon name="requests" />
+                                                Contrat envoyé
+                                            </button>
                                             <button
                                                 className="btn btn-approve"
                                                 onClick={() => updateInscriptionStatus(selectedInscription.id, 'approuve')}
-                                                disabled={selectedInscription.status === 'approuve'}
+                                                disabled={statusUpdating || selectedInscription.status === 'approuve'}
                                             >
                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                     <polyline points="20 6 9 17 4 12" />
@@ -656,7 +686,7 @@ export default function AdminPage() {
                                             <button
                                                 className="btn btn-refuse"
                                                 onClick={() => updateInscriptionStatus(selectedInscription.id, 'refuse')}
-                                                disabled={selectedInscription.status === 'refuse'}
+                                                disabled={statusUpdating || selectedInscription.status === 'refuse'}
                                             >
                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -668,6 +698,7 @@ export default function AdminPage() {
                                                 <button
                                                     className="btn btn-secondary"
                                                     onClick={() => updateInscriptionStatus(selectedInscription.id, 'en_attente')}
+                                                    disabled={statusUpdating}
                                                 >
                                                     Remettre en attente
                                                 </button>
@@ -675,6 +706,7 @@ export default function AdminPage() {
                                             <button
                                                 className="btn btn-delete"
                                                 onClick={() => deleteInscription(selectedInscription.id)}
+                                                disabled={statusUpdating}
                                                 style={{ backgroundColor: '#7f1d1d', marginLeft: 'auto' }}
                                             >
                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

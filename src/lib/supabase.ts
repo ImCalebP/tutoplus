@@ -9,7 +9,8 @@ export function createClient() {
 
 // Helper types
 export type UserRole = 'user' | 'admin' | 'tutor'
-export type InscriptionStatus = 'en_attente' | 'approuve' | 'refuse'
+export type InscriptionStatus = 'en_attente' | 'contrat_envoye' | 'approuve' | 'refuse'
+export const inscriptionStatusOrder: readonly InscriptionStatus[] = ['en_attente', 'contrat_envoye', 'approuve', 'refuse']
 export type ContactStatus = 'non_contacte' | 'contacte' | 'en_discussion' | 'finalise'
 
 export interface Profile {
@@ -41,6 +42,7 @@ export interface Inscription {
 // Status labels in French
 export const statusLabels: Record<InscriptionStatus, string> = {
     en_attente: 'En attente',
+    contrat_envoye: 'Contrat envoyé',
     approuve: 'Approuvé',
     refuse: 'Refusé'
 }
@@ -62,6 +64,7 @@ export const contactStatusColors: Record<ContactStatus, string> = {
 
 export const inscriptionStatusColors: Record<InscriptionStatus, string> = {
     en_attente: '#eab308',   // yellow
+    contrat_envoye: '#2563a6', // blue
     approuve: '#22c55e',     // green
     refuse: '#ef4444'        // red
 }

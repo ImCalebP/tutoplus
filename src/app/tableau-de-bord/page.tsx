@@ -205,6 +205,18 @@ export default function TableauDeBordPage() {
                                 </div>
                             )}
 
+                            {inscription.status === 'contrat_envoye' && (
+                                <div className="status-message status-contract">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                        <path d="M14 2H5v20h14V7l-5-5z M14 2v5h5 M8 12h8 M8 16h5" />
+                                    </svg>
+                                    <div>
+                                        <h3>Votre contrat a été envoyé</h3>
+                                        <p>Un contrat vous a été transmis pour poursuivre votre demande. Consultez-le et suivez les indications de notre équipe pour finaliser les prochaines étapes.</p>
+                                    </div>
+                                </div>
+                            )}
+
                             {inscription.status === 'approuve' && (
                                 <div className="status-message status-approved">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

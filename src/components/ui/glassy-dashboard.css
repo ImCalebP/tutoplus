@@ -284,3 +284,15 @@
 .gd-admin[data-theme="dark"] .status-pill { background: #e5eddf !important; color: #294536 !important; }
 .gd-admin[data-theme="dark"] .contact-btn:not(.active) { background: #eef0e4 !important; }
 .gd-admin .btn-delete { -webkit-text-fill-color: currentColor; }
+
+/* Request workflow: waiting → contract sent → approved. */
+.gd-admin .admin-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.gd-admin .gd-totals { flex-wrap: wrap; row-gap: 16px; }
+.gd-admin .gd-totals div { flex: 1 1 40%; }
+.gd-admin .gd-totals div:nth-child(3) { border-left: 0; padding-left: 0; }
+.gd-admin .gd-status[data-status="contrat_envoye"] { color: #20548b; background: #dceaf8; }
+.gd-admin .btn-contract { background: #2563a6; color: #fff; border: none; }
+.gd-admin .btn-contract:hover:not(:disabled) { background: #1c4f88; }
+.gd-admin .gd-status-error { padding: 12px; border-radius: 10px; background: #fce8e2; color: #8c2f22; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+@media (max-width: 1000px) { .gd-admin .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .gd-admin .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

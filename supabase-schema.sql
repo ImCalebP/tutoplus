@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS inscriptions (
   specifications TEXT,
   school_level TEXT,
   subjects TEXT,
-  status TEXT DEFAULT 'en_attente' CHECK (status IN ('en_attente', 'approuve', 'refuse')),
+  status TEXT DEFAULT 'en_attente' CHECK (status IN ('en_attente', 'contrat_envoye', 'approuve', 'refuse')),
   contact_status TEXT DEFAULT 'non_contacte' CHECK (contact_status IN ('non_contacte', 'contacte', 'en_discussion', 'finalise')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()

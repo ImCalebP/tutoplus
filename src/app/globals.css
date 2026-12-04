@@ -3391,3 +3391,8 @@ section {
 @media (prefers-reduced-motion: reduce) {
   .student-profile, .student-profile-reveal, .student-profile-chevron { transition: none; }
 }
+
+/* Contract sent: intermediate request state in the parent dashboard. */
+.status-contract { background: #edf4fc; border: 1px solid #b9d3ee; }
+.status-contract svg { stroke: #2563a6; flex-shrink: 0; }
+.status-contract h3 { color: #20548b; }

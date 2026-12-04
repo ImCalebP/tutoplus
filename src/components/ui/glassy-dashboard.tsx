@@ -109,6 +109,7 @@ export function AdminOverview({ inscriptions, profileCount, tutorCount, sessions
   serviceLabel: (service: string) => string;
 }) {
   const pending = inscriptions.filter(item => item.status === 'en_attente').length;
+  const contractSent = inscriptions.filter(item => item.status === 'contrat_envoye').length;
   const approved = inscriptions.filter(item => item.status === 'approuve').length;
   const refused = inscriptions.filter(item => item.status === 'refuse').length;
   const services = Object.entries(inscriptions.reduce<Record<string, number>>((counts, item) => {
@@ -130,7 +131,7 @@ export function AdminOverview({ inscriptions, profileCount, tutorCount, sessions
       <strong className="gd-large-number">{pending}</strong>
       <p>{pending === 1 ? 'demande attend votre réponse' : 'demandes attendent votre réponse'}</p>
       <button type="button" className="gd-primary" onClick={() => onViewChange('inscriptions')}>Consulter les demandes<DashboardIcon name="arrow" /></button>
-      <div className="gd-totals"><div><span>Approuvées</span><strong>{approved}</strong></div><div><span>Refusées</span><strong>{refused}</strong></div><div><span>Total</span><strong>{inscriptions.length}</strong></div></div>
+      <div className="gd-totals"><div><span>Contrat envoyé</span><strong>{contractSent}</strong></div><div><span>Approuvées</span><strong>{approved}</strong></div><div><span>Refusées</span><strong>{refused}</strong></div><div><span>Total</span><strong>{inscriptions.length}</strong></div></div>
     </section>
     <div className="gd-summary">
       {metrics.map(metric => <article className="gd-metric" data-tone={metric.tone} key={metric.label}>
