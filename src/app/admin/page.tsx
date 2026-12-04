@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AcademicDetails from '@/components/AcademicDetails';
-import Image from 'next/image';
+import GlassyDashboard, { AdminOverview, DashboardDialog, DashboardIcon, type AdminView } from '@/components/ui/glassy-dashboard';
 import {
     createClient,
     Inscription,
@@ -22,7 +22,15 @@ import {
 
 export default function AdminPage() {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState<'inscriptions' | 'users' | 'sessions'>('inscriptions');
+    const [activeTab, setActiveTab] = useState<AdminView>('overview');
+    const [searchQuery, setSearchQuery] = useState('');
+    const selectView = (view: AdminView) => { setActiveTab(view); setSearchQuery(''); };
+    const matchesSearch = (...values: (string | null | undefined)[]) => {
+        const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr-CA');
+        const terms = normalize(searchQuery).trim().split(/\s+/).filter(Boolean);
+        const text = normalize(values.filter(Boolean).join(' '));
+        return terms.every(term => text.includes(term));
+    };
     const [inscriptions, setInscriptions] = useState<Inscription[]>([]);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -392,10 +400,6 @@ export default function AdminPage() {
     };
 
 
-    const filteredInscriptions = filter === 'all'
-        ? inscriptions
-        : inscriptions.filter(i => i.status === filter);
-
     const getServiceLabel = (service: string) => {
         const labels: Record<string, string> = {
             'en_ligne': 'En Ligne',
@@ -404,9 +408,18 @@ export default function AdminPage() {
             'cegep': 'Cégep',
             'online': 'En Ligne',
             'orthopedagogie': 'Orthopédagogie',
+            'cegep_online': 'Cégep en ligne',
         };
         return labels[service] || service;
     };
+
+    const filteredInscriptions = inscriptions.filter(item =>
+        (filter === 'all' || item.status === filter) &&
+        matchesSearch(item.student_name, item.parent_name, item.email, getServiceLabel(item.service))
+    );
+    const filteredProfiles = profiles.filter(profile =>
+        matchesSearch(profile.email, profile.role, ...(profile.inscriptions || []).map((item: Inscription) => item.student_name))
+    );
 
     // Session management functions
     const getProfileName = (userId: string) => {
@@ -426,7 +439,7 @@ export default function AdminPage() {
         if (sessionFilterPaid === 'unpaid' && session.is_paid) return false;
         if (sessionFilterTutor !== 'all' && session.tutor_id !== sessionFilterTutor) return false;
         if (sessionFilterStudent !== 'all' && session.student_id !== sessionFilterStudent) return false;
-        return true;
+        return matchesSearch(session.title, getProfileName(session.student_id), getProfileEmail(session.tutor_id));
     });
 
     const updateSessionStatus = async (sessionId: string, newStatus: SessionStatus) => {
@@ -517,42 +530,14 @@ export default function AdminPage() {
     }
 
     return (
-        <main className="admin-page">
-            <nav className="dashboard-nav">
-                <Link href="/" className="nav-logo">
-                    <Image src="/logo.jpg" alt="Tuto+" width={40} height={40} style={{ borderRadius: '8px' }} />
-                    Tuto+ Admin
-                </Link>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <div className="tab-buttons" style={{ display: 'flex', gap: '0.5rem', background: '#f3f4f6', padding: '0.25rem', borderRadius: '8px' }}>
-                        <button
-                            onClick={() => setActiveTab('inscriptions')}
-                            className={`btn ${activeTab === 'inscriptions' ? 'btn-primary' : ''}`}
-                            style={{ borderRadius: '6px', border: 'none', padding: '0.5rem 1rem', cursor: 'pointer', background: activeTab === 'inscriptions' ? 'var(--primary-green)' : 'transparent', color: activeTab === 'inscriptions' ? 'white' : 'inherit' }}
-                        >
-                            Inscriptions
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('users')}
-                            className={`btn ${activeTab === 'users' ? 'btn-primary' : ''}`}
-                            style={{ borderRadius: '6px', border: 'none', padding: '0.5rem 1rem', cursor: 'pointer', background: activeTab === 'users' ? 'var(--primary-green)' : 'transparent', color: activeTab === 'users' ? 'white' : 'inherit' }}
-                        >
-                            Utilisateurs
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('sessions')}
-                            className={`btn ${activeTab === 'sessions' ? 'btn-primary' : ''}`}
-                            style={{ borderRadius: '6px', border: 'none', padding: '0.5rem 1rem', cursor: 'pointer', background: activeTab === 'sessions' ? 'var(--primary-green)' : 'transparent', color: activeTab === 'sessions' ? 'white' : 'inherit' }}
-                        >
-                            Séances ({allSessions.length})
-                        </button>
-                    </div>
-                    <button onClick={handleLogout} className="btn btn-secondary">Déconnexion</button>
-                </div>
-            </nav>
-
-            <div className="admin-container">
-                {activeTab === 'inscriptions' ? (
+        <GlassyDashboard activeView={activeTab} onViewChange={selectView} query={searchQuery}
+            onQueryChange={value => { setSearchQuery(value); if (activeTab === 'overview') setActiveTab('inscriptions'); }}
+            onLogout={handleLogout} pendingCount={inscriptions.filter(item => item.status === 'en_attente').length}>
+                {activeTab === 'overview' ? (
+                    <AdminOverview inscriptions={inscriptions} profileCount={profiles.length} tutorCount={tutors.length}
+                        sessions={allSessions} onViewChange={selectView} serviceLabel={getServiceLabel}
+                        onRequestSelect={request => { setSelectedInscription(request); selectView('inscriptions'); }} />
+                ) : activeTab === 'inscriptions' ? (
                     <>
                         {/* EXISTING INSCRIPTION DASHBOARD CODE */}
                         <div className="admin-header">
@@ -603,6 +588,10 @@ export default function AdminPage() {
                                         <div
                                             key={inscription.id}
                                             className={`inscription-card ${selectedInscription?.id === inscription.id ? 'selected' : ''}`}
+                                            role="button"
+                                            tabIndex={0}
+                                            aria-pressed={selectedInscription?.id === inscription.id}
+                                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedInscription(inscription); } }}
                                             onClick={() => setSelectedInscription(inscription)}
                                         >
                                             <div className="inscription-header">
@@ -624,9 +613,10 @@ export default function AdminPage() {
                                 )}
                             </div>
 
+                            {!selectedInscription && <div className="gd-detail-empty"><DashboardIcon name="requests" /><h2>Un dossier à la fois</h2><p>Sélectionnez une demande pour consulter les coordonnées, les besoins scolaires et les actions de suivi.</p></div>}
                             {selectedInscription && (
                                 <div className="inscription-detail">
-                                    <h2>Détails</h2>
+                                    <div className="gd-detail-head"><h2>Détails de la demande</h2><button type="button" className="gd-icon-button" aria-label="Fermer les détails" onClick={() => setSelectedInscription(null)}><DashboardIcon name="close" /></button></div>
 
                                     {/* Contact Status */}
                                     <div className="detail-section">
@@ -764,7 +754,7 @@ export default function AdminPage() {
                         <div className="sessions-filters">
                             <div className="filter-group">
                                 <label>Statut:</label>
-                                <select value={sessionFilterStatus} onChange={e => setSessionFilterStatus(e.target.value as any)}>
+                                <select aria-label="Filtrer par statut" value={sessionFilterStatus} onChange={e => setSessionFilterStatus(e.target.value as any)}>
                                     <option value="all">Tous</option>
                                     <option value="scheduled">Planifiée</option>
                                     <option value="completed">Complétée</option>
@@ -775,7 +765,7 @@ export default function AdminPage() {
                             </div>
                             <div className="filter-group">
                                 <label>Paiement:</label>
-                                <select value={sessionFilterPaid} onChange={e => setSessionFilterPaid(e.target.value as any)}>
+                                <select aria-label="Filtrer par paiement" value={sessionFilterPaid} onChange={e => setSessionFilterPaid(e.target.value as any)}>
                                     <option value="all">Tous</option>
                                     <option value="paid">Payées</option>
                                     <option value="unpaid">Non payées</option>
@@ -783,7 +773,7 @@ export default function AdminPage() {
                             </div>
                             <div className="filter-group">
                                 <label>Tuteur:</label>
-                                <select value={sessionFilterTutor} onChange={e => setSessionFilterTutor(e.target.value)}>
+                                <select aria-label="Filtrer par tuteur" value={sessionFilterTutor} onChange={e => setSessionFilterTutor(e.target.value)}>
                                     <option value="all">Tous les tuteurs</option>
                                     {tutorsInSessions.map(id => (
                                         <option key={id} value={id}>{getProfileEmail(id)}</option>
@@ -792,7 +782,7 @@ export default function AdminPage() {
                             </div>
                             <div className="filter-group">
                                 <label>Étudiant:</label>
-                                <select value={sessionFilterStudent} onChange={e => setSessionFilterStudent(e.target.value)}>
+                                <select aria-label="Filtrer par étudiant" value={sessionFilterStudent} onChange={e => setSessionFilterStudent(e.target.value)}>
                                     <option value="all">Tous les étudiants</option>
                                     {studentsInSessions.map(id => (
                                         <option key={id} value={id}>{getProfileName(id)}</option>
@@ -824,7 +814,7 @@ export default function AdminPage() {
                         </div>
 
                         {/* Sessions Table */}
-                        <div style={{ background: 'white', borderRadius: '1rem', padding: '1.5rem', boxShadow: 'var(--shadow-md)', overflowX: 'auto' }}>
+                        <div className="gd-table-panel">
                             {filteredSessions.length === 0 ? (
                                 <p style={{ textAlign: 'center', color: '#666', padding: '2rem' }}>Aucune séance trouvée avec ces filtres.</p>
                             ) : (
@@ -856,6 +846,7 @@ export default function AdminPage() {
                                                 <td style={{ padding: '1rem' }}>{getProfileName(session.student_id)}</td>
                                                 <td style={{ padding: '1rem' }}>
                                                     <select
+                                                        aria-label={"Statut de la séance " + session.title}
                                                         value={session.status}
                                                         onChange={e => updateSessionStatus(session.id, e.target.value as SessionStatus)}
                                                         style={{
@@ -897,8 +888,9 @@ export default function AdminPage() {
                                                         onClick={() => deleteSession(session.id)}
                                                         style={{ padding: '0.4rem', border: '1px solid #fecaca', borderRadius: '6px', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}
                                                         title="Supprimer"
+                                                        aria-label="Supprimer la séance"
                                                     >
-                                                        🗑️
+                                                        <DashboardIcon name="trash" />
                                                     </button>
                                                 </td>
                                             </tr>
@@ -910,13 +902,14 @@ export default function AdminPage() {
 
                         {/* Create Session Modal */}
                         {showSessionModal && (
-                            <div className="modal-overlay" onClick={() => setShowSessionModal(false)}>
+                            <DashboardDialog onClose={() => setShowSessionModal(false)}>
                                 <div className="modal-content" onClick={e => e.stopPropagation()}>
                                     <h2>Nouvelle Séance</h2>
                                     <form onSubmit={createSession}>
                                         <div className="form-group">
                                             <label>Tuteur</label>
                                             <select
+                                                aria-label="Tuteur"
                                                 value={sessionForm.tutor_id}
                                                 onChange={e => setSessionForm({ ...sessionForm, tutor_id: e.target.value, student_id: '' })}
                                                 required
@@ -930,6 +923,7 @@ export default function AdminPage() {
                                         <div className="form-group">
                                             <label>Étudiant</label>
                                             <select
+                                                aria-label="Étudiant"
                                                 value={sessionForm.student_id}
                                                 onChange={e => setSessionForm({ ...sessionForm, student_id: e.target.value })}
                                                 required
@@ -947,6 +941,7 @@ export default function AdminPage() {
                                             <label>Titre</label>
                                             <input
                                                 type="text"
+                                                aria-label="Titre"
                                                 value={sessionForm.title}
                                                 onChange={e => setSessionForm({ ...sessionForm, title: e.target.value })}
                                                 placeholder="Ex: Mathématiques - Algèbre"
@@ -957,6 +952,7 @@ export default function AdminPage() {
                                             <label>Date</label>
                                             <input
                                                 type="date"
+                                                aria-label="Date"
                                                 value={sessionForm.session_date}
                                                 onChange={e => setSessionForm({ ...sessionForm, session_date: e.target.value })}
                                                 required
@@ -967,7 +963,8 @@ export default function AdminPage() {
                                                 <label>Heure début</label>
                                                 <input
                                                     type="time"
-                                                    value={sessionForm.start_time}
+                                                    aria-label="Heure début"
+                                                value={sessionForm.start_time}
                                                     onChange={e => setSessionForm({ ...sessionForm, start_time: e.target.value })}
                                                     required
                                                 />
@@ -976,7 +973,8 @@ export default function AdminPage() {
                                                 <label>Heure fin</label>
                                                 <input
                                                     type="time"
-                                                    value={sessionForm.end_time}
+                                                    aria-label="Heure fin"
+                                                value={sessionForm.end_time}
                                                     onChange={e => setSessionForm({ ...sessionForm, end_time: e.target.value })}
                                                     required
                                                 />
@@ -985,6 +983,7 @@ export default function AdminPage() {
                                         <div className="form-group">
                                             <label>Notes (optionnel)</label>
                                             <textarea
+                                                aria-label="Notes (optionnel)"
                                                 value={sessionForm.notes}
                                                 onChange={e => setSessionForm({ ...sessionForm, notes: e.target.value })}
                                                 rows={3}
@@ -1000,7 +999,7 @@ export default function AdminPage() {
                                         </div>
                                     </form>
                                 </div>
-                            </div>
+                            </DashboardDialog>
                         )}
                     </div>
                 ) : (
@@ -1010,7 +1009,9 @@ export default function AdminPage() {
                             <p>Modifier les rôles, services et accès ({profiles.length} comptes)</p>
                         </div>
 
-                        <div style={{ background: 'white', borderRadius: '1rem', padding: '1.5rem', boxShadow: 'var(--shadow-md)', overflowX: 'auto' }}>
+                        <p className="gd-records-count" role="status">{filteredProfiles.length} compte(s) affiché(s) sur {profiles.length}</p>
+                        {filteredProfiles.length === 0 && <p className="gd-empty">Aucun compte ne correspond à votre recherche.</p>}
+                        <div className="gd-table-panel">
                             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '950px' }}>
                                 <thead>
                                     <tr style={{ borderBottom: '2px solid #eee', textAlign: 'left' }}>
@@ -1018,11 +1019,12 @@ export default function AdminPage() {
                                         <th style={{ padding: '1rem' }}>Rôle</th>
                                         <th style={{ padding: '1rem' }}>Tuteur Assigné</th>
                                         <th style={{ padding: '1rem' }}>Service</th>
+                                        <th style={{ padding: '1rem' }}>Création</th>
                                         <th style={{ padding: '1rem' }}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {profiles.map(profile => {
+                                    {filteredProfiles.map(profile => {
                                         const inscription = profile.inscriptions && profile.inscriptions[0];
                                         return (
                                             <tr key={profile.id} style={{ borderBottom: '1px solid #eee' }}>
@@ -1032,6 +1034,7 @@ export default function AdminPage() {
                                                 </td>
                                                 <td style={{ padding: '1rem' }}>
                                                     <select
+                                                        aria-label={"Rôle de " + profile.email}
                                                         value={profile.role}
                                                         onChange={(e) => updateUserRole(profile.id, e.target.value)}
                                                         style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ddd' }}
@@ -1045,6 +1048,7 @@ export default function AdminPage() {
                                                 <td style={{ padding: '1rem' }}>
                                                     {profile.role === 'user' ? (
                                                         <select
+                                                            aria-label={"Tuteur assigné à " + profile.email}
                                                             value={tutorAssignments[profile.id] || ''}
                                                             onChange={(e) => assignTutor(profile.id, e.target.value)}
                                                             style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ddd', minWidth: '150px' }}
@@ -1062,12 +1066,14 @@ export default function AdminPage() {
                                                 </td>
                                                 <td style={{ padding: '1rem' }}>
                                                     <select
+                                                        aria-label={"Service de " + profile.email}
                                                         value={inscription?.service || ''}
                                                         onChange={(e) => updateUserService(profile.id, inscription?.id || null, e.target.value)}
                                                         style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ddd', minWidth: '140px' }}
                                                     >
                                                         {!inscription && <option value="">Choisir forfait...</option>}
                                                         <option value="online">En Ligne</option>
+                                                        <option value="cegep_online">Cégep en ligne</option>
                                                         <option value="primaire">Primaire</option>
                                                         <option value="secondaire">Secondaire</option>
                                                         <option value="cegep">Cégep</option>
@@ -1082,25 +1088,28 @@ export default function AdminPage() {
                                                         <button
                                                             onClick={(e) => { e.stopPropagation(); loginAsUser(profile.email); }}
                                                             title="Se connecter en tant que cet utilisateur"
+                                                            aria-label="Se connecter en tant que cet utilisateur"
                                                             style={{ padding: '0.5rem', border: '1px solid #ddd', borderRadius: '6px', background: '#f0fdf4', cursor: 'pointer' }}
                                                             disabled={profile.email === currentUserEmail}
                                                         >
-                                                            👤
+                                                            <DashboardIcon name="user" />
                                                         </button>
                                                         <button
                                                             onClick={() => sendPasswordReset(profile.email)}
                                                             title="Réinitialiser le mot de passe"
+                                                            aria-label="Réinitialiser le mot de passe"
                                                             style={{ padding: '0.5rem', border: '1px solid #ddd', borderRadius: '6px', background: 'white', cursor: 'pointer' }}
                                                         >
-                                                            🔑
+                                                            <DashboardIcon name="key" />
                                                         </button>
                                                         <button
                                                             onClick={() => deleteUserAccount(profile.id, profile.email)}
                                                             title="Supprimer le compte"
+                                                            aria-label="Supprimer le compte"
                                                             style={{ padding: '0.5rem', border: '1px solid #fecaca', borderRadius: '6px', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}
                                                             disabled={profile.email === 'tutoplus2025@gmail.com'}
                                                         >
-                                                            🗑️
+                                                            <DashboardIcon name="trash" />
                                                         </button>
                                                     </div>
                                                 </td>
@@ -1112,7 +1121,6 @@ export default function AdminPage() {
                         </div>
                     </div>
                 )}
-            </div>
-        </main>
+        </GlassyDashboard>
     );
 }
