@@ -8,6 +8,8 @@ Sur un nouveau déploiement, exécuter d’abord `supabase/migrations/20261205_p
 
 La migration distincte `20261204_request_contract_sent_status.sql` active l’état « Contrat envoyé ».
 
+La migration `20261205_parent_payment_admin_only.sql`, appliquée le 5 décembre 2026, réserve le statut de paiement du parent à l’administration. Les tuteurs le consultent en lecture seule. La base bloque les changements directs et la création d’une séance déjà payée par un tuteur ; une séance réglée par le parent ne peut pas être supprimée par le tuteur pour contourner cette protection. Les paiements existants sont conservés.
+
 ## Utilisation
 
 - Le tuteur choisit explicitement le format lors de la création d’une séance : en ligne (25 $/h) ou en présentiel (30 $/h).

@@ -19,6 +19,7 @@ const get = async n => (await db.query('SELECT *,updated_at::text AS version FRO
 const settle = async (n,cents,version) => db.query('SELECT public.mark_tutor_session_paid($1,$2,$3)',[sid(n),cents,version]);
 const migration = await readFile(new URL('../supabase/migrations/20261204_tutor_payroll.sql',import.meta.url),'utf8');
 const roleMigration = await readFile(new URL('../supabase/migrations/20261205_profile_role_protection.sql',import.meta.url),'utf8');
+const parentPaymentMigration = await readFile(new URL('../supabase/migrations/20261205_parent_payment_admin_only.sql',import.meta.url),'utf8');
 
 await db.exec(`
   CREATE ROLE anon; CREATE ROLE authenticated;
@@ -47,6 +48,32 @@ for (const [n,status,paid] of [[1,'completed',true],[2,'facture_envoyee',false],
 }
 await db.exec(roleMigration);
 await db.exec(migration);
+await db.exec(parentPaymentMigration);
+
+test('tutors cannot change parent payment in either direction or clear it',async()=>{
+  await as('tutor');
+  await assert.rejects(db.query('UPDATE tutoring_sessions SET is_paid=false WHERE id=$1',[sid(1)]),/administrateur/);
+  await assert.rejects(db.query('UPDATE tutoring_sessions SET is_paid=null WHERE id=$1',[sid(1)]),/administrateur/);
+  await assert.rejects(db.query('UPDATE tutoring_sessions SET is_paid=true WHERE id=$1',[sid(2)]),/administrateur/);
+  assert.equal((await get(1)).is_paid,true);
+  assert.equal((await get(2)).is_paid,false);
+});
+test('tutors cannot insert paid sessions or delete a parent payment record',async()=>{
+  await as('tutor');
+  await assert.rejects(db.query("INSERT INTO tutoring_sessions(tutor_id,student_id,title,session_date,start_time,end_time,session_mode,is_paid) VALUES($1,$2,'Test','2025-01-01','09:00','10:00','online',true)",[ids.tutor,ids.parent]),/administrateur/);
+  await assert.rejects(db.query('DELETE FROM tutoring_sessions WHERE id=$1',[sid(1)]),/administrateur/);
+});
+test('admin can update parent payments while tutors can edit notes without changing payment',async()=>{
+  await as('admin');
+  await db.query('UPDATE tutoring_sessions SET is_paid=true WHERE id=$1',[sid(2)]);
+  assert.equal((await get(2)).is_paid,true);
+  await db.query('UPDATE tutoring_sessions SET is_paid=false WHERE id=$1',[sid(2)]);
+  assert.equal((await get(2)).is_paid,false);
+  await as('tutor');
+  await db.query("UPDATE tutoring_sessions SET notes='Progression confirmée' WHERE id=$1",[sid(1)]);
+  assert.equal((await get(1)).is_paid,true);
+  assert.equal((await get(1)).notes,'Progression confirmée');
+});
 
 test('profile writes cannot bypass payroll authorization even when profile RLS is off',async()=>{
   await db.exec('RESET ROLE; GRANT INSERT,UPDATE,DELETE ON profiles TO authenticated');
@@ -149,7 +176,7 @@ test('settled session finances and history are immutable for tutor and admin',as
     for(const field of ["session_mode='in_person'","end_time='11:00'","status='cancelled'","completed_at=null","session_date='2025-02-01'"]) {
       await assert.rejects(db.query('UPDATE tutoring_sessions SET '+field+' WHERE id=$1',[sid(1)]),/verrouillés/);
     }
-    await assert.rejects(db.query('DELETE FROM tutoring_sessions WHERE id=$1',[sid(1)]),/historique/);
+    await assert.rejects(db.query('DELETE FROM tutoring_sessions WHERE id=$1',[sid(1)]),who === 'tutor' ? /administrateur/ : /historique/);
     await assert.rejects(db.query('DELETE FROM tutor_payments WHERE session_id=$1',[sid(1)]),/permission denied/);
   }
 });

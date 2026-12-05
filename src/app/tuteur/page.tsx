@@ -253,13 +253,6 @@ export default function TuteurPage() {
         }
     };
 
-    const togglePaymentStatus = async (sessionId: string, currentStatus: boolean) => {
-        const { data, error } = await createClient().from('tutoring_sessions')
-            .update({ is_paid: !currentStatus }).eq('id', sessionId).select('*').single();
-        if (error || !data) alert('Erreur : ' + (error?.message || 'Modification impossible.'));
-        else setSessions(previous => previous.map(s => s.id === sessionId ? { ...s, ...data } : s));
-    };
-
     const getStudentName = (studentId: string) => {
         const student = assignedStudents.find(s => s.id === studentId);
         return student?.inscription?.student_name || student?.email || 'Étudiant inconnu';
@@ -517,19 +510,20 @@ export default function TuteurPage() {
                                                 </button>
                                                 <button
                                                     onClick={() => deleteSession(session.id)}
+                                                    disabled={session.is_paid || !!session.tutor_paid_at}
                                                     className="action-btn delete-btn"
-                                                    title="Supprimer"
+                                                    title={session.is_paid ? 'Suppression réservée à l’administration : paiement parent enregistré' : 'Supprimer'}
                                                 >
                                                     ✕
                                                 </button>
                                             </div>
-                                            <button
-                                                onClick={() => togglePaymentStatus(session.id, session.is_paid)}
+                                            <span
                                                 className={`payment-badge ${session.is_paid ? 'paid' : 'unpaid'}`}
-                                                title="Paiement du parent : cliquer pour modifier"
+                                                style={{ cursor: 'default' }}
+                                                title="Paiement du parent géré par l’administration"
                                             >
                                                 {session.is_paid ? 'Parent : payé' : 'Parent : non payé'}
-                                            </button>
+                                            </span>
                                         </div>
                                     ))}
                             </div>
@@ -572,13 +566,13 @@ export default function TuteurPage() {
                                                 <div className="completed-badge">
                                                     ✓ Complétée
                                                 </div>
-                                                <button
-                                                    onClick={() => togglePaymentStatus(session.id, session.is_paid)}
+                                                <span
                                                     className={`payment-badge ${session.is_paid ? 'paid' : 'unpaid'}`}
-                                                    title="Paiement du parent : cliquer pour modifier"
+                                                    style={{ cursor: 'default' }}
+                                                    title="Paiement du parent géré par l’administration"
                                                 >
                                                     {session.is_paid ? 'Parent : payé' : 'Parent : non payé'}
-                                                </button>
+                                                </span>
                                             </div>
                                         </div>
                                     ))}
