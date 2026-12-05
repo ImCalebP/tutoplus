@@ -44,9 +44,7 @@ BEGIN
     RETURN OLD;
   END IF;
 
-  IF TG_OP = 'INSERT' THEN
-    IF NEW.session_mode IS NULL THEN RAISE EXCEPTION 'Choisissez le format de la séance.'; END IF;
-  ELSIF settled AND (
+  IF TG_OP = 'UPDATE' AND settled AND (
       ROW(NEW.tutor_id,NEW.student_id,NEW.session_date,NEW.start_time,NEW.end_time,NEW.session_mode,NEW.completed_at)
       IS DISTINCT FROM
       ROW(OLD.tutor_id,OLD.student_id,OLD.session_date,OLD.start_time,OLD.end_time,OLD.session_mode,OLD.completed_at)
@@ -57,7 +55,7 @@ BEGIN
   -- Preserve old rows until their format/times are explicitly corrected.
   IF TG_OP = 'INSERT' OR NEW.session_mode IS DISTINCT FROM OLD.session_mode
      OR NEW.start_time IS DISTINCT FROM OLD.start_time OR NEW.end_time IS DISTINCT FROM OLD.end_time THEN
-    IF NEW.session_mode IS NULL OR NEW.end_time <= NEW.start_time
+    IF NEW.end_time <= NEW.start_time
        OR extract(second FROM NEW.start_time) <> 0 OR extract(second FROM NEW.end_time) <> 0 THEN
       RAISE EXCEPTION 'Indiquez un format et des heures valides (fin après le début, à la minute).';
     END IF;
@@ -69,8 +67,8 @@ BEGIN
     IF NOT (COALESCE(actor_admin,false) OR (COALESCE(actor_tutor,false) AND NEW.tutor_id = auth.uid())) THEN
       RAISE EXCEPTION 'Vous ne pouvez pas confirmer cette séance.';
     END IF;
-    IF NEW.session_mode IS NULL OR NEW.end_time <= NEW.start_time THEN
-      RAISE EXCEPTION 'Précisez le format et la durée avant de compléter la séance.';
+    IF NEW.end_time <= NEW.start_time THEN
+      RAISE EXCEPTION 'Précisez une durée valide avant de compléter la séance.';
     END IF;
     IF (NEW.session_date + NEW.end_time) AT TIME ZONE 'America/Toronto' > now() THEN
       RAISE EXCEPTION 'La séance doit être terminée avant de la marquer complétée.';

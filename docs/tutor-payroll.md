@@ -2,11 +2,11 @@
 
 ## Activation
 
-Exécuter `supabase/migrations/20261204_tutor_payroll.sql` dans le SQL Editor du projet Supabase, puis actualiser les tableaux de bord. Le script exige les tables existantes `profiles`, `tutor_assignments` et `tutoring_sessions`. La migration est transactionnelle et peut être réexécutée.
+Sur un nouveau déploiement, exécuter d’abord `supabase/migrations/20261205_profile_role_protection.sql`, puis `supabase/migrations/20261204_tutor_payroll.sql` dans le SQL Editor du projet Supabase. Ces scripts exigent les tables existantes `profiles`, `tutor_assignments` et `tutoring_sessions`. Les migrations sont transactionnelles et peuvent être réexécutées.
 
-**La migration est livrée dans cette PR, mais elle n’est pas appliquée automatiquement par Netlify.** Tant qu’elle n’est pas appliquée, le suivi affiche un message d’indisponibilité et la création de séances attend l’activation du format obligatoire.
+**Activation effectuée sur le projet TutoPlus le 5 décembre 2026.** Le suivi des paies, la protection des rôles et l’état « Contrat envoyé » sont activés. Les compteurs des profils, demandes et séances sont identiques avant et après l’activation. Aucun versement réel n’a été enregistré. Netlify n’applique pas automatiquement ces migrations sur d’autres projets.
 
-La migration distincte `20261204_request_contract_sent_status.sql` reste nécessaire pour l’état « Contrat envoyé ».
+La migration distincte `20261204_request_contract_sent_status.sql` active l’état « Contrat envoyé ».
 
 ## Utilisation
 
@@ -22,6 +22,10 @@ La migration distincte `20261204_request_contract_sent_status.sql` reste nécess
 Le paiement des parents (`is_paid`) est conservé et reste indépendant du règlement au tuteur. Les données des comptes et demandes existants ne sont pas réécrites.
 
 Les anciennes séances restent sans format tant qu’une personne ne le confirme pas. Seules celles déjà marquées « completed » reçoivent la confirmation de réalisation lors de la migration. Une ancienne facture ou un reçu seul ne prouve pas la réalisation : le tuteur ou l’administrateur doit la confirmer sans perdre le statut de facturation.
+
+Le nouveau formulaire exige le format. Pour que les clients déjà ouverts et la version en production restent compatibles pendant le déploiement, la base accepte aussi les séances créées ou complétées sans format par l’ancien écran. Ces séances restent exclues du calcul et de l’enregistrement d’un versement tant que leur format n’est pas précisé.
+
+Le déploiement existant désactivait la RLS sur les profils. Une protection dédiée empêche désormais un utilisateur ordinaire d’élever son rôle, de remplacer l’identité d’un profil ou de supprimer des profils. La création de comptes par Supabase et les actions administrateur sont conservées. Les règles de lecture historiques ne sont pas modifiées par cette protection.
 
 Avant de préparer la première paie, vérifier les anciennes séances et enregistrer les règlements déjà effectués. Aucun paiement historique n’est supposé ou créé par la migration. La date affichée correspond à la date d’enregistrement dans la plateforme.
 

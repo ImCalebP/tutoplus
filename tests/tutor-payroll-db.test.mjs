@@ -18,6 +18,7 @@ async function as(who) {
 const get = async n => (await db.query('SELECT *,updated_at::text AS version FROM public.tutoring_sessions WHERE id=$1',[sid(n)])).rows[0];
 const settle = async (n,cents,version) => db.query('SELECT public.mark_tutor_session_paid($1,$2,$3)',[sid(n),cents,version]);
 const migration = await readFile(new URL('../supabase/migrations/20261204_tutor_payroll.sql',import.meta.url),'utf8');
+const roleMigration = await readFile(new URL('../supabase/migrations/20261205_profile_role_protection.sql',import.meta.url),'utf8');
 
 await db.exec(`
   CREATE ROLE anon; CREATE ROLE authenticated;
@@ -44,7 +45,32 @@ await db.query('INSERT INTO tutor_assignments VALUES($1,$2)',[ids.tutor,ids.pare
 for (const [n,status,paid] of [[1,'completed',true],[2,'facture_envoyee',false],[3,'scheduled',false]]) {
   await db.query("INSERT INTO tutoring_sessions(id,tutor_id,student_id,title,session_date,start_time,end_time,status,is_paid) VALUES($1,$2,$3,'Test','2025-01-01','09:00','10:30',$4,$5)",[sid(n),ids.tutor,ids.parent,status,paid]);
 }
+await db.exec(roleMigration);
 await db.exec(migration);
+
+test('profile writes cannot bypass payroll authorization even when profile RLS is off',async()=>{
+  await db.exec('RESET ROLE; GRANT INSERT,UPDATE,DELETE ON profiles TO authenticated');
+  await as('tutor');
+  await assert.rejects(db.query("UPDATE profiles SET role='admin' WHERE id=$1",[ids.tutor]),/administrateur/);
+  await assert.rejects(db.query("UPDATE profiles SET id=$1 WHERE id=$2",[ids.stranger,ids.tutor]),/administrateur/);
+  await assert.rejects(db.query('DELETE FROM profiles WHERE id=$1',[ids.admin]),/administrateur/);
+  await assert.rejects(db.query("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000099','admin')"),/autorisée/);
+  await assert.rejects(db.query('TRUNCATE profiles CASCADE'),/permission denied/);
+  await db.exec('RESET ROLE');
+  await db.query("SELECT set_config('request.jwt.claim.sub','',false)");
+  await db.exec('SET ROLE authenticated');
+  await assert.rejects(db.query("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000099','admin')"),/autorisée/);
+});
+test('administration can still manage roles and trusted signup can create profiles',async()=>{
+  await as('admin');
+  await db.query("UPDATE profiles SET role='tutor' WHERE id=$1",[ids.stranger]);
+  await db.query("UPDATE profiles SET role='user' WHERE id=$1",[ids.stranger]);
+  await db.exec('RESET ROLE');
+  await db.query("SELECT set_config('request.jwt.claim.sub','',false)");
+  await db.exec("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000099','user')");
+  await as('admin');
+  await db.exec("DELETE FROM profiles WHERE id='00000000-0000-0000-0000-000000000099'");
+});
 
 test('migration preserves old parent payments, unknown mode and unconfirmed invoices',async()=>{
   await as('tutor');
@@ -54,13 +80,22 @@ test('migration preserves old parent payments, unknown mode and unconfirmed invo
   assert.equal((await get(2)).completed_at,null);
   assert.equal((await db.query('SELECT * FROM tutor_payments')).rows.length,0);
 });
-test('tutor must select a valid format and positive minute duration',async()=>{
+test('legacy inserts remain compatible while invalid formats and durations are rejected',async()=>{
   await as('tutor');
   const insert = (mode,end) => db.query("INSERT INTO tutoring_sessions(tutor_id,student_id,title,session_date,start_time,end_time,session_mode) VALUES($1,$2,'Test','2025-01-01','09:00',$3,$4)",[ids.tutor,ids.parent,end,mode]);
-  await assert.rejects(insert(null,'10:00'),/format/);
+  await insert(null,'10:00');
   await assert.rejects(insert('online','08:00'),/heures/);
   await assert.rejects(insert('online','10:00:01'),/heures/);
   await assert.rejects(insert('bad','10:00'),/check constraint/);
+});
+test('legacy client can complete a session but cannot include it in payroll without a format',async()=>{
+  await as('tutor');
+  await db.query("UPDATE tutoring_sessions SET status='completed' WHERE id=$1",[sid(3)]);
+  assert.ok((await get(3)).completed_at);
+  assert.equal((await get(3)).session_mode,null);
+  await as('admin');
+  await assert.rejects(settle(3,3750,(await get(3)).version),/admissible/);
+  await db.query("UPDATE tutoring_sessions SET status='scheduled' WHERE id=$1",[sid(3)]);
 });
 test('tutor cannot create a session for an unassigned student or read another tutor',async()=>{
   await as('tutor');
