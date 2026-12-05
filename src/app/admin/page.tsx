@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AcademicDetails from '@/components/AcademicDetails';
+import TutorPayroll from '@/components/ui/tutor-payroll';
+import { usePayrollActions } from '@/lib/use-payroll-actions';
+import { loadPayrollSessions } from '@/lib/payroll-data';
+import { durationMinutes } from '@/lib/tutor-payroll';
 import GlassyDashboard, { AdminOverview, DashboardDialog, DashboardIcon, type AdminView } from '@/components/ui/glassy-dashboard';
 import {
     createClient,
@@ -45,6 +49,8 @@ export default function AdminPage() {
 
     // Sessions tab state
     const [allSessions, setAllSessions] = useState<TutoringSession[]>([]);
+    const payroll = usePayrollActions(setAllSessions, row => setAllSessions(previous => previous.map(s => s.id === row.id ? { ...s, ...row } : s)));
+    const [sessionSaving, setSessionSaving] = useState(false);
     const [sessionFilterStatus, setSessionFilterStatus] = useState<'all' | SessionStatus>('all');
     const [sessionFilterPaid, setSessionFilterPaid] = useState<'all' | 'paid' | 'unpaid'>('all');
     const [sessionFilterTutor, setSessionFilterTutor] = useState<string>('all');
@@ -57,7 +63,8 @@ export default function AdminPage() {
         session_date: '',
         start_time: '09:00',
         end_time: '10:00',
-        notes: ''
+        notes: '',
+        session_mode: ''
     });
 
     useEffect(() => {
@@ -125,14 +132,11 @@ export default function AdminPage() {
                 setTutorAssignments(assignmentMap);
             }
 
-            // Fetch all sessions for admin
-            const { data: sessionsData } = await supabase
-                .from('tutoring_sessions')
-                .select('*')
-                .order('session_date', { ascending: false });
-
-            if (sessionsData) {
-                setAllSessions(sessionsData);
+            try {
+                const result = await loadPayrollSessions();
+                setAllSessions(result.sessions); payroll.setReady(result.ready);
+            } catch (error) {
+                payroll.setError(error instanceof Error ? error.message : 'Impossible de charger les séances.');
             }
 
             setLoading(false);
@@ -458,33 +462,26 @@ export default function AdminPage() {
     });
 
     const updateSessionStatus = async (sessionId: string, newStatus: SessionStatus) => {
-        const supabase = createClient();
-        const { error } = await supabase
-            .from('tutoring_sessions')
-            .update({ status: newStatus, updated_at: new Date().toISOString() })
-            .eq('id', sessionId);
-
-        if (!error) {
-            setAllSessions(allSessions.map(s => s.id === sessionId ? { ...s, status: newStatus } : s));
-        } else {
-            alert('Erreur: ' + error.message);
-        }
+        const { data, error } = await createClient().from('tutoring_sessions')
+            .update({ status: newStatus }).eq('id', sessionId).select('*').single();
+        if (error || !data) alert('Erreur : ' + (error?.message || 'Modification impossible.'));
+        else setAllSessions(previous => previous.map(s => s.id === sessionId ? { ...s, ...data } : s));
     };
 
     const toggleSessionPayment = async (sessionId: string, currentPaid: boolean) => {
-        const supabase = createClient();
-        const { error } = await supabase
-            .from('tutoring_sessions')
-            .update({ is_paid: !currentPaid, updated_at: new Date().toISOString() })
-            .eq('id', sessionId);
-
-        if (!error) {
-            setAllSessions(allSessions.map(s => s.id === sessionId ? { ...s, is_paid: !currentPaid } : s));
-        }
+        const { data, error } = await createClient().from('tutoring_sessions')
+            .update({ is_paid: !currentPaid }).eq('id', sessionId).select('*').single();
+        if (error || !data) alert('Erreur : ' + (error?.message || 'Modification impossible.'));
+        else setAllSessions(previous => previous.map(s => s.id === sessionId ? { ...s, ...data } : s));
     };
 
     const createSession = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (sessionSaving) return;
+        if (!payroll.ready || !sessionForm.session_mode || durationMinutes(sessionForm.start_time, sessionForm.end_time) === null) {
+            alert('Activez le suivi des paies, choisissez un format et indiquez une heure de fin après le début.'); return;
+        }
+        setSessionSaving(true);
         const supabase = createClient();
 
         const { data, error } = await supabase
@@ -497,6 +494,7 @@ export default function AdminPage() {
                 start_time: sessionForm.start_time,
                 end_time: sessionForm.end_time,
                 notes: sessionForm.notes,
+                session_mode: sessionForm.session_mode,
                 status: 'scheduled',
                 is_paid: false
             })
@@ -506,11 +504,12 @@ export default function AdminPage() {
         if (!error && data) {
             setAllSessions([data, ...allSessions]);
             setShowSessionModal(false);
-            setSessionForm({ tutor_id: '', student_id: '', title: '', session_date: '', start_time: '09:00', end_time: '10:00', notes: '' });
+            setSessionForm({ tutor_id: '', student_id: '', title: '', session_date: '', start_time: '09:00', end_time: '10:00', notes: '', session_mode: '' });
             alert('Séance créée avec succès');
         } else {
             alert('Erreur: ' + (error?.message || 'Erreur inconnue'));
         }
+        setSessionSaving(false);
     };
 
     const deleteSession = async (sessionId: string) => {
@@ -782,6 +781,9 @@ export default function AdminPage() {
                             <p>Gérez toutes les séances de tutorat ({allSessions.length} séances)</p>
                         </div>
 
+                        <TutorPayroll sessions={allSessions} ready={payroll.ready} error={payroll.error} busy={payroll.busy} admin
+                            studentName={getProfileName} tutorName={getProfileEmail} onRefresh={payroll.refresh}
+                            onMode={payroll.mode} onComplete={payroll.complete} onPaid={payroll.paid} />
                         {/* Filters Bar */}
                         <div className="sessions-filters">
                             <div className="filter-group">
@@ -796,7 +798,7 @@ export default function AdminPage() {
                                 </select>
                             </div>
                             <div className="filter-group">
-                                <label>Paiement:</label>
+                                <label>Paiement parent:</label>
                                 <select aria-label="Filtrer par paiement" value={sessionFilterPaid} onChange={e => setSessionFilterPaid(e.target.value as any)}>
                                     <option value="all">Tous</option>
                                     <option value="paid">Payées</option>
@@ -821,7 +823,7 @@ export default function AdminPage() {
                                     ))}
                                 </select>
                             </div>
-                            <button className="btn btn-primary" onClick={() => setShowSessionModal(true)}>
+                            <button className="btn btn-primary" disabled={!payroll.ready} onClick={() => setShowSessionModal(true)}>
                                 + Nouvelle séance
                             </button>
                         </div>
@@ -841,7 +843,7 @@ export default function AdminPage() {
                                 <span>{allSessions.filter(s => s.status === 'recu_envoye').length}</span> Reçus
                             </div>
                             <div className="stat-pill" style={{ background: '#fecaca', color: '#dc2626' }}>
-                                <span>{allSessions.filter(s => !s.is_paid).length}</span> Non payées
+                                <span>{allSessions.filter(s => !s.is_paid).length}</span> Non payées par le parent
                             </div>
                         </div>
 
@@ -858,7 +860,7 @@ export default function AdminPage() {
                                             <th style={{ padding: '1rem' }}>Tuteur</th>
                                             <th style={{ padding: '1rem' }}>Étudiant</th>
                                             <th style={{ padding: '1rem' }}>Statut</th>
-                                            <th style={{ padding: '1rem' }}>Paiement</th>
+                                            <th style={{ padding: '1rem' }}>Paiement parent</th>
                                             <th style={{ padding: '1rem' }}>Actions</th>
                                         </tr>
                                     </thead>
@@ -891,11 +893,11 @@ export default function AdminPage() {
                                                             fontSize: '0.8rem'
                                                         }}
                                                     >
-                                                        <option value="scheduled">Planifiée</option>
+                                                        <option value="scheduled" disabled={!!session.tutor_paid_at}>Planifiée</option>
                                                         <option value="completed">Complétée</option>
                                                         <option value="facture_envoyee">Facture envoyée</option>
                                                         <option value="recu_envoye">Reçu envoyé</option>
-                                                        <option value="cancelled">Annulée</option>
+                                                        <option value="cancelled" disabled={!!session.tutor_paid_at}>Annulée</option>
                                                     </select>
                                                 </td>
                                                 <td style={{ padding: '1rem' }}>
@@ -917,7 +919,7 @@ export default function AdminPage() {
                                                 </td>
                                                 <td style={{ padding: '1rem' }}>
                                                     <button
-                                                        onClick={() => deleteSession(session.id)}
+                                                        disabled={!!session.tutor_paid_at} onClick={() => deleteSession(session.id)}
                                                         style={{ padding: '0.4rem', border: '1px solid #fecaca', borderRadius: '6px', background: '#fef2f2', color: '#dc2626', cursor: 'pointer' }}
                                                         title="Supprimer"
                                                         aria-label="Supprimer la séance"
@@ -938,6 +940,14 @@ export default function AdminPage() {
                                 <div className="modal-content" onClick={e => e.stopPropagation()}>
                                     <h2>Nouvelle Séance</h2>
                                     <form onSubmit={createSession}>
+                                        <div className="form-group">
+                                            <label htmlFor="admin-session-mode">Format de la séance</label>
+                                            <select id="admin-session-mode" required value={sessionForm.session_mode} onChange={e => setSessionForm({ ...sessionForm, session_mode: e.target.value })}>
+                                                <option value="" disabled>Choisir le format</option>
+                                                <option value="online">En ligne — tuteur à 25 $/h</option>
+                                                <option value="in_person">En présentiel — tuteur à 30 $/h</option>
+                                            </select>
+                                        </div>
                                         <div className="form-group">
                                             <label>Tuteur</label>
                                             <select
@@ -1025,7 +1035,7 @@ export default function AdminPage() {
                                             <button type="button" className="btn btn-secondary" onClick={() => setShowSessionModal(false)}>
                                                 Annuler
                                             </button>
-                                            <button type="submit" className="btn btn-primary">
+                                            <button type="submit" className="btn btn-primary" disabled={sessionSaving || !payroll.ready}>
                                                 Créer la séance
                                             </button>
                                         </div>

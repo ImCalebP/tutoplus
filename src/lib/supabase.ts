@@ -93,6 +93,11 @@ export interface TutoringSession {
     notes?: string
     status: SessionStatus
     is_paid: boolean
+    session_mode?: 'online' | 'in_person' | null
+    completed_at?: string | null
+    tutor_paid_at?: string | null
+    tutor_paid_cents?: number | null
+    tutor_paid_by?: string | null
     created_at: string
     updated_at: string
     // Joined data

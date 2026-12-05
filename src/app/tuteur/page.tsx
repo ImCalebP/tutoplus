@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import TutorPayroll from '@/components/ui/tutor-payroll';
+import { usePayrollActions } from '@/lib/use-payroll-actions';
+import { loadPayrollSessions } from '@/lib/payroll-data';
+import { durationMinutes, isCompleted } from '@/lib/tutor-payroll';
 import {
     createClient,
     Profile,
@@ -42,6 +46,9 @@ export default function TuteurPage() {
     };
     const [studentsError, setStudentsError] = useState('');
     const [sessions, setSessions] = useState<TutoringSession[]>([]);
+    const payroll = usePayrollActions(setSessions, row => setSessions(previous => previous.map(s => s.id === row.id ? { ...s, ...row } : s)), profile?.id);
+    const [saving, setSaving] = useState(false);
+    const [formError, setFormError] = useState('');
     const [currentDate, setCurrentDate] = useState(new Date());
     const [showModal, setShowModal] = useState(false);
     const [editingSession, setEditingSession] = useState<TutoringSession | null>(null);
@@ -53,7 +60,8 @@ export default function TuteurPage() {
         session_date: '',
         start_time: '',
         end_time: '',
-        notes: ''
+        notes: '',
+        session_mode: ''
     });
 
     useEffect(() => {
@@ -107,15 +115,12 @@ export default function TuteurPage() {
                 setStudentsError(error instanceof Error ? error.message : 'Impossible de charger les élèves.');
             }
 
-            // Fetch sessions
-            const { data: sessionsData } = await supabase
-                .from('tutoring_sessions')
-                .select('*')
-                .eq('tutor_id', user.id)
-                .order('session_date', { ascending: true });
-
-            if (sessionsData) {
-                setSessions(sessionsData);
+            try {
+                const result = await loadPayrollSessions(user.id);
+                setSessions(result.sessions);
+                payroll.setReady(result.ready);
+            } catch (error) {
+                payroll.setError(error instanceof Error ? error.message : 'Impossible de charger les séances.');
             }
 
             setLoading(false);
@@ -172,6 +177,7 @@ export default function TuteurPage() {
     };
 
     const openCreateModal = (date?: string) => {
+        setFormError('');
         setEditingSession(null);
         setFormData({
             student_id: assignedStudents[0]?.id || '',
@@ -179,12 +185,18 @@ export default function TuteurPage() {
             session_date: date || new Date().toISOString().split('T')[0],
             start_time: '09:00',
             end_time: '10:00',
-            notes: ''
+            notes: '',
+            session_mode: ''
         });
         setShowModal(true);
     };
 
     const openEditModal = (session: TutoringSession) => {
+        if (session.tutor_paid_at) {
+            alert('Cette séance est déjà réglée au tuteur. Son montant et ses informations sont conservés dans l’historique.');
+            return;
+        }
+        setFormError('');
         setEditingSession(session);
         setFormData({
             student_id: session.student_id,
@@ -192,66 +204,37 @@ export default function TuteurPage() {
             session_date: session.session_date,
             start_time: session.start_time.substring(0, 5),
             end_time: session.end_time.substring(0, 5),
-            notes: session.notes || ''
+            notes: session.notes || '',
+            session_mode: session.session_mode || ''
         });
         setShowModal(true);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!profile) return;
-
-        const supabase = createClient();
-
-        if (editingSession) {
-            // Update
-            const { error } = await supabase
-                .from('tutoring_sessions')
-                .update({
-                    student_id: formData.student_id,
-                    title: formData.title,
-                    session_date: formData.session_date,
-                    start_time: formData.start_time,
-                    end_time: formData.end_time,
-                    notes: formData.notes,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', editingSession.id);
-
-            if (!error) {
-                setSessions(sessions.map(s =>
-                    s.id === editingSession.id
-                        ? { ...s, ...formData, updated_at: new Date().toISOString() }
-                        : s
-                ));
-                setShowModal(false);
-            } else {
-                alert('Erreur: ' + error.message);
-            }
-        } else {
-            // Create
-            const { data, error } = await supabase
-                .from('tutoring_sessions')
-                .insert({
-                    tutor_id: profile.id,
-                    student_id: formData.student_id,
-                    title: formData.title,
-                    session_date: formData.session_date,
-                    start_time: formData.start_time,
-                    end_time: formData.end_time,
-                    notes: formData.notes,
-                    status: 'scheduled'
-                })
-                .select()
-                .single();
-
-            if (!error && data) {
-                setSessions([...sessions, data]);
-                setShowModal(false);
-            } else {
-                alert('Erreur: ' + (error?.message || 'Unknown error'));
-            }
+        if (!profile || saving) return;
+        setFormError('');
+        if (!payroll.ready) { setFormError('Le suivi des paies doit être activé avant de saisir une séance.'); return; }
+        if (!formData.session_mode || durationMinutes(formData.start_time, formData.end_time) === null) {
+            setFormError('Choisissez un format et une heure de fin après l’heure de début.'); return;
         }
+        setSaving(true);
+        try {
+            const client = createClient();
+            let query;
+            if (editingSession) {
+                let update = client.from('tutoring_sessions').update(formData).eq('id', editingSession.id);
+                update = editingSession.updated_at ? update.eq('updated_at', editingSession.updated_at) : update.is('updated_at', null);
+                query = update.select('*').single();
+            } else {
+                query = client.from('tutoring_sessions').insert({ ...formData, tutor_id: profile.id, status: 'scheduled' }).select('*').single();
+            }
+            const { data, error } = await query;
+            if (error || !data) throw new Error(error?.code === 'PGRST116' ? 'La séance a changé. Actualisez avant de la modifier.' : error?.message || 'Enregistrement impossible.');
+            setSessions(previous => editingSession ? previous.map(s => s.id === data.id ? data : s) : [...previous,data]);
+            setShowModal(false);
+        } catch (error) { setFormError(error instanceof Error ? error.message : 'Enregistrement impossible.'); }
+        finally { setSaving(false); }
     };
 
     const deleteSession = async (sessionId: string) => {
@@ -270,32 +253,11 @@ export default function TuteurPage() {
         }
     };
 
-    const updateSessionStatus = async (sessionId: string, status: 'scheduled' | 'completed' | 'cancelled') => {
-        const supabase = createClient();
-        const { error } = await supabase
-            .from('tutoring_sessions')
-            .update({ status, updated_at: new Date().toISOString() })
-            .eq('id', sessionId);
-
-        if (!error) {
-            setSessions(sessions.map(s =>
-                s.id === sessionId ? { ...s, status } : s
-            ));
-        }
-    };
-
     const togglePaymentStatus = async (sessionId: string, currentStatus: boolean) => {
-        const supabase = createClient();
-        const { error } = await supabase
-            .from('tutoring_sessions')
-            .update({ is_paid: !currentStatus, updated_at: new Date().toISOString() })
-            .eq('id', sessionId);
-
-        if (!error) {
-            setSessions(sessions.map(s =>
-                s.id === sessionId ? { ...s, is_paid: !currentStatus } : s
-            ));
-        }
+        const { data, error } = await createClient().from('tutoring_sessions')
+            .update({ is_paid: !currentStatus }).eq('id', sessionId).select('*').single();
+        if (error || !data) alert('Erreur : ' + (error?.message || 'Modification impossible.'));
+        else setSessions(previous => previous.map(s => s.id === sessionId ? { ...s, ...data } : s));
     };
 
     const getStudentName = (studentId: string) => {
@@ -345,6 +307,8 @@ export default function TuteurPage() {
                     <p>Bienvenue, {profile?.email}</p>
                 </div>
 
+                <TutorPayroll sessions={sessions} ready={payroll.ready} error={payroll.error} busy={payroll.busy}
+                    studentName={getStudentName} onRefresh={payroll.refresh} onMode={payroll.mode} onComplete={payroll.complete} />
                 <div className="tutor-content">
                     {/* Assigned Students */}
                     <div className="tutor-section students-section">
@@ -439,7 +403,7 @@ export default function TuteurPage() {
                             <button
                                 className="btn btn-primary"
                                 onClick={() => openCreateModal()}
-                                disabled={assignedStudents.length === 0}
+                                disabled={assignedStudents.length === 0 || !payroll.ready}
                             >
                                 + Créer une séance
                             </button>
@@ -472,7 +436,7 @@ export default function TuteurPage() {
                                         className={`calendar-day ${day ? 'has-date' : 'empty'} ${day && getSessionsForDay(day).length > 0 ? 'has-sessions' : ''
                                             }`}
                                         onClick={() => {
-                                            if (day && assignedStudents.length > 0) {
+                                            if (day && assignedStudents.length > 0 && payroll.ready) {
                                                 const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                                                 openCreateModal(dateStr);
                                             }
@@ -537,7 +501,8 @@ export default function TuteurPage() {
                                             </div>
                                             <div className="session-actions">
                                                 <button
-                                                    onClick={() => updateSessionStatus(session.id, 'completed')}
+                                                    onClick={() => payroll.complete(session)}
+                                                    disabled={payroll.busy || !payroll.ready || !session.session_mode}
                                                     className="action-btn complete-btn"
                                                     title="Marquer comme complétée"
                                                 >
@@ -561,9 +526,9 @@ export default function TuteurPage() {
                                             <button
                                                 onClick={() => togglePaymentStatus(session.id, session.is_paid)}
                                                 className={`payment-badge ${session.is_paid ? 'paid' : 'unpaid'}`}
-                                                title="Cliquer pour changer le statut de paiement"
+                                                title="Paiement du parent : cliquer pour modifier"
                                             >
-                                                {session.is_paid ? '✓ Payée' : 'Non payée'}
+                                                {session.is_paid ? 'Parent : payé' : 'Parent : non payé'}
                                             </button>
                                         </div>
                                     ))}
@@ -573,15 +538,15 @@ export default function TuteurPage() {
 
                     {/* Completed Sessions */}
                     <div className="tutor-section sessions-section completed-section">
-                        <h2>Séances Complétées ({sessions.filter(s => s.status === 'completed').length})</h2>
-                        {sessions.filter(s => s.status === 'completed').length === 0 ? (
+                        <h2>Séances Complétées ({sessions.filter(s => isCompleted(s)).length})</h2>
+                        {sessions.filter(s => isCompleted(s)).length === 0 ? (
                             <div className="empty-state">
                                 <p>Aucune séance complétée.</p>
                             </div>
                         ) : (
                             <div className="sessions-list">
                                 {sessions
-                                    .filter(s => s.status === 'completed')
+                                    .filter(s => isCompleted(s))
                                     .sort((a, b) => b.session_date.localeCompare(a.session_date))
                                     .map(session => (
                                         <div key={session.id} className="session-card completed">
@@ -610,9 +575,9 @@ export default function TuteurPage() {
                                                 <button
                                                     onClick={() => togglePaymentStatus(session.id, session.is_paid)}
                                                     className={`payment-badge ${session.is_paid ? 'paid' : 'unpaid'}`}
-                                                    title="Cliquer pour changer le statut de paiement"
+                                                    title="Paiement du parent : cliquer pour modifier"
                                                 >
-                                                    {session.is_paid ? '✓ Payée' : 'Non payée'}
+                                                    {session.is_paid ? 'Parent : payé' : 'Parent : non payé'}
                                                 </button>
                                             </div>
                                         </div>
@@ -629,6 +594,15 @@ export default function TuteurPage() {
                     <div className="modal-content" onClick={e => e.stopPropagation()}>
                         <h2>{editingSession ? 'Modifier la séance' : 'Créer une séance'}</h2>
                         <form onSubmit={handleSubmit}>
+                            {formError && <p role="alert" className="auth-error">{formError}</p>}
+                            <div className="form-group">
+                                <label htmlFor="tutor-session-mode">Format de la séance</label>
+                                <select id="tutor-session-mode" value={formData.session_mode} onChange={e => setFormData({ ...formData, session_mode: e.target.value })} required>
+                                    <option value="" disabled>Choisir le format</option>
+                                    <option value="online">En ligne — rémunération de 25 $/h</option>
+                                    <option value="in_person">En présentiel — rémunération de 30 $/h</option>
+                                </select>
+                            </div>
                             <div className="form-group">
                                 <label>Étudiant</label>
                                 <select
@@ -695,8 +669,8 @@ export default function TuteurPage() {
                                 <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>
                                     Annuler
                                 </button>
-                                <button type="submit" className="btn btn-primary">
-                                    {editingSession ? 'Enregistrer' : 'Créer'}
+                                <button type="submit" className="btn btn-primary" disabled={saving || !payroll.ready}>
+                                    {saving ? 'Enregistrement…' : editingSession ? 'Enregistrer' : 'Créer'}
                                 </button>
                             </div>
                         </form>
