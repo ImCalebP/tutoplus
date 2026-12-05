@@ -9,7 +9,8 @@ export function createClient() {
 
 // Helper types
 export type UserRole = 'user' | 'admin' | 'tutor'
-export type InscriptionStatus = 'en_attente' | 'approuve' | 'refuse'
+export type InscriptionStatus = 'en_attente' | 'contrat_envoye' | 'approuve' | 'refuse'
+export const inscriptionStatusOrder: readonly InscriptionStatus[] = ['en_attente', 'contrat_envoye', 'approuve', 'refuse']
 export type ContactStatus = 'non_contacte' | 'contacte' | 'en_discussion' | 'finalise'
 
 export interface Profile {
@@ -29,7 +30,9 @@ export interface Inscription {
     service: string
     address: string
     mental_health?: string
-    specifications?: string
+    specifications?: string | null
+    school_level?: string | null
+    subjects?: string | null
     status: InscriptionStatus
     contact_status: ContactStatus
     created_at: string
@@ -39,6 +42,7 @@ export interface Inscription {
 // Status labels in French
 export const statusLabels: Record<InscriptionStatus, string> = {
     en_attente: 'En attente',
+    contrat_envoye: 'Contrat envoyé',
     approuve: 'Approuvé',
     refuse: 'Refusé'
 }
@@ -60,6 +64,7 @@ export const contactStatusColors: Record<ContactStatus, string> = {
 
 export const inscriptionStatusColors: Record<InscriptionStatus, string> = {
     en_attente: '#eab308',   // yellow
+    contrat_envoye: '#2563a6', // blue
     approuve: '#22c55e',     // green
     refuse: '#ef4444'        // red
 }
@@ -88,6 +93,11 @@ export interface TutoringSession {
     notes?: string
     status: SessionStatus
     is_paid: boolean
+    session_mode?: 'online' | 'in_person' | null
+    completed_at?: string | null
+    tutor_paid_at?: string | null
+    tutor_paid_cents?: number | null
+    tutor_paid_by?: string | null
     created_at: string
     updated_at: string
     // Joined data

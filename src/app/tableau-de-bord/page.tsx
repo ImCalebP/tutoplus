@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import AcademicDetails from '@/components/AcademicDetails';
 import Image from 'next/image';
 import {
     createClient,
@@ -175,7 +176,7 @@ export default function TableauDeBordPage() {
                     <div className="dashboard-content">
                         {/* Status Card */}
                         <div className="status-card">
-                            <h2>Statut de votre inscription</h2>
+                            <h2>Statut de votre demande</h2>
                             <div
                                 className="status-badge"
                                 style={{
@@ -200,6 +201,18 @@ export default function TableauDeBordPage() {
                                             Vous serez contacté dans les 24 à 48 heures pour confirmer les détails et
                                             planifier votre première séance.
                                         </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {inscription.status === 'contrat_envoye' && (
+                                <div className="status-message status-contract">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                        <path d="M14 2H5v20h14V7l-5-5z M14 2v5h5 M8 12h8 M8 16h5" />
+                                    </svg>
+                                    <div>
+                                        <h3>Votre contrat a été envoyé</h3>
+                                        <p>Un contrat vous a été transmis pour poursuivre votre demande. Consultez-le et suivez les indications de notre équipe pour finaliser les prochaines étapes.</p>
                                     </div>
                                 </div>
                             )}
@@ -363,7 +376,7 @@ export default function TableauDeBordPage() {
 
                         {/* Inscription Details */}
                         <div className="details-card">
-                            <h2>Détails de votre inscription</h2>
+                            <h2>Détails de votre demande</h2>
                             <div className="details-grid">
                                 <div className="detail-item">
                                     <span className="detail-label">Nom du parent</span>
@@ -395,12 +408,7 @@ export default function TableauDeBordPage() {
                                         <span className="detail-value">{inscription.mental_health}</span>
                                     </div>
                                 )}
-                                {inscription.specifications && (
-                                    <div className="detail-item detail-item-full">
-                                        <span className="detail-label">Spécifications</span>
-                                        <span className="detail-value">{inscription.specifications}</span>
-                                    </div>
-                                )}
+                                <AcademicDetails request={inscription} />
                                 <div className="detail-item">
                                     <span className="detail-label">Date d'inscription</span>
                                     <span className="detail-value">
@@ -421,7 +429,7 @@ export default function TableauDeBordPage() {
                         <h2>Aucune inscription trouvée</h2>
                         <p>Vous n'avez pas encore soumis de demande d'inscription.</p>
                         <Link href="/inscription" className="btn btn-primary">
-                            Soumettre une inscription
+                            Faire sa demande
                         </Link>
                     </div>
                 )}

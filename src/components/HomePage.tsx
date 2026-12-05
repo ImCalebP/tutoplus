@@ -7,7 +7,7 @@ import CookieConsent from '@/components/CookieConsent';
 import PricingSection from '@/components/ui/pricing-4';
 import ScrollEffects from '@/components/ui/scroll-effects';
 import CinematicHero from '@/components/ui/cinematic-hero';
-import FloatingDotsCta from '@/components/ui/floating-dots-cta';
+import { FloatingDotsLink } from '@/components/ui/floating-dots-cta';
 import JourneySection from '@/components/ui/journey-section';
 import RegistrationSection from '@/components/ui/registration-section';
 import { AboutSection, WhyChooseSection } from '@/components/ui/trust-sections';
@@ -26,10 +26,6 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const scrollToRegistration = () => {
-    document.getElementById('inscription')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
 
   return (
     <main>
@@ -56,7 +52,7 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <CinematicHero onStart={scrollToRegistration} />
+      <CinematicHero />
 
       {/* Services Section */}
       <section id="services">
@@ -135,7 +131,7 @@ export default function Home() {
       <WhyChooseSection />
 
       {/* Process Section */}
-      <JourneySection onStart={scrollToRegistration} />
+      <JourneySection />
 
       {/* Registration CTA Section */}
       <RegistrationSection />
@@ -247,8 +243,8 @@ export default function Home() {
               <Image
                 src="/logo.jpg"
                 alt="Tuto+ Logo"
-                width={80}
-                height={80}
+                width={112}
+                height={112}
                 style={{ display: 'block' }}
               />
             </div>
@@ -307,7 +303,7 @@ export default function Home() {
       {/* Sticky Registration Button */}
       {showStickyButton && (
         <div className="sticky-register">
-          <FloatingDotsCta label="Faire sa demande" onClick={scrollToRegistration} />
+          <FloatingDotsLink href="/inscription" label="Faire sa demande" />
         </div>
       )}
       <CookieConsent />

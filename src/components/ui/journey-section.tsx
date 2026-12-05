@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./journey-section.module.css";
-import FloatingDotsCta from "./floating-dots-cta";
+import { FloatingDotsLink } from "./floating-dots-cta";
 
 const steps = [
   {
@@ -26,7 +26,7 @@ const steps = [
   },
 ];
 
-export default function JourneySection({ onStart }: { onStart: () => void }) {
+export default function JourneySection() {
   return (
     <section id="demarche" className={styles.section} aria-labelledby="journey-title">
       <div className={"container " + styles.layout}>
@@ -35,7 +35,7 @@ export default function JourneySection({ onStart }: { onStart: () => void }) {
           <h2 id="journey-title">Notre démarche</h2>
           <p className={styles.lead}>Un premier pas simple.<br />Un accompagnement à chaque étape.</p>
           <p className={styles.description}>Quatre étapes pour trouver le soutien qui convient à votre élève, à votre rythme.</p>
-          <FloatingDotsCta label="Faire sa demande" onClick={onStart} />
+          <FloatingDotsLink href="/inscription" label="Faire sa demande" />
           <p className={styles.reassurance}>Un échange avec notre équipe avant de commencer.</p>
         </div>
         <ol className={styles.steps}>
