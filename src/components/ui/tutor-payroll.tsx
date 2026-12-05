@@ -29,7 +29,12 @@ export default function TutorPayroll({ sessions, ready, error, busy, admin = fal
     const selected = sessions.filter(s => tutor === 'all' || s.tutor_id === tutor);
     const totals = summarizePayroll(selected);
     const visible = selected.filter(s => filter === 'all' || payrollState(s) === filter)
-        .sort((a,b) => (filter === 'paid' ? b.tutor_paid_at!.localeCompare(a.tutor_paid_at!) : b.session_date.localeCompare(a.session_date)));
+        .sort((a, b) =>
+            (filter === 'paid' ? b.tutor_paid_at!.localeCompare(a.tutor_paid_at!) : 0) ||
+            b.session_date.localeCompare(a.session_date) ||
+            b.start_time.localeCompare(a.start_time) ||
+            a.id.localeCompare(b.id)
+        );
     return (
         <section className="tp-payroll" aria-label={admin ? 'Rémunération des tuteurs' : 'Ma rémunération'}>
             <div className="tp-heading">

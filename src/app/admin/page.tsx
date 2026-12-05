@@ -459,7 +459,11 @@ export default function AdminPage() {
         if (sessionFilterTutor !== 'all' && session.tutor_id !== sessionFilterTutor) return false;
         if (sessionFilterStudent !== 'all' && session.student_id !== sessionFilterStudent) return false;
         return matchesSearch(session.title, getProfileName(session.student_id), getProfileEmail(session.tutor_id));
-    });
+    }).sort((a, b) =>
+        b.session_date.localeCompare(a.session_date) ||
+        b.start_time.localeCompare(a.start_time) ||
+        a.id.localeCompare(b.id)
+    );
 
     const updateSessionStatus = async (sessionId: string, newStatus: SessionStatus) => {
         const { data, error } = await createClient().from('tutoring_sessions')
