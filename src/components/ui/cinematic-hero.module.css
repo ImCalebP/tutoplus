@@ -8,8 +8,30 @@
   background: #f8f6ee;
 }
 .canvas { position: fixed; inset: 0; height: max(760px, 100svh); overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 172px 24px 56px; background: #f8f6ee; }
-.aurora { position: absolute; width: 110%; height: 100%; left: -5%; top: 0; pointer-events: none; background: radial-gradient(ellipse at 30% 45%, #cbdcc180, transparent 55%), radial-gradient(ellipse at 75% 35%, #efd89180, transparent 55%); filter: blur(40px); animation: breathe 8s ease-in-out infinite alternate; }
-.grid { position: absolute; inset: 0; pointer-events: none; background-size: 60px 60px; background-image: linear-gradient(to right, #2d5f4109 1px, transparent 1px), linear-gradient(to bottom, #2d5f4109 1px, transparent 1px); mask-image: linear-gradient(transparent, black 30%, black 70%, transparent); }
+.aurora {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 62%, #a9c5ac66 0%, transparent 48%),
+    radial-gradient(ellipse at 88% 30%, #e8cc866b 0%, transparent 46%),
+    radial-gradient(ellipse at 50% 42%, #fffdf8e6 0%, transparent 60%);
+  filter: blur(32px);
+  animation: breathe 12s ease-in-out infinite alternate;
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-width: 1;
+  mask-image: linear-gradient(transparent 12%, #000 35%, #000 75%, transparent 98%);
+}
+.contours path { vector-effect: non-scaling-stroke; }
+.contourGreen { stroke: #527b5e24; }
+.contourGold { stroke: #b68b3030; }
 .watermark { position: absolute; bottom: -2vw; left: 50%; white-space: nowrap; pointer-events: none; user-select: none; font-family: 'Poppins', sans-serif; font-size: clamp(180px, 28vw, 460px); font-weight: 800; line-height: .85; letter-spacing: -.065em; color: transparent; -webkit-text-stroke: 1px #2d5f4112; background: linear-gradient(#2d5f4117, transparent); background-clip: text; transform: translate(-50%, calc(var(--hero-scroll) * 80px)) scale(calc(.95 + var(--hero-scroll) * .12)); }
 .marquee { position: absolute; top: 108px; left: -5%; width: 110%; overflow: hidden; border-block: 1px solid #2d5f4114; background: #fffdf5a6; backdrop-filter: blur(12px); padding: 12px 0; transform: rotate(-2deg); }
 .marqueeTrack { display: flex; width: max-content; animation: marquee 40s linear infinite; }
@@ -47,6 +69,7 @@
 }
 @media (max-width: 480px) {
   .canvas { padding-inline: 20px; }
+  .contours { opacity: .5; }
   .title { font-size: 4.75rem; }
   .offer { margin-bottom: 1.75rem; }
   .offer a { max-width: 100%; flex-wrap: wrap; justify-content: center; }

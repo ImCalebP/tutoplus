@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
-import FloatingDotsCta from "./floating-dots-cta";
+import { FloatingDotsLink } from "./floating-dots-cta";
 import styles from "./cinematic-hero.module.css";
 
 const regions = ["Val-des-Monts", "Gatineau", "Longueuil", "Brossard et les environs"];
 const services = ["Tutorat à domicile", "Primaire", "Secondaire", "CÉGEP", "En ligne", "Orthopédagogie"];
 
-export default function CinematicHero({ onStart }: { onStart: () => void }) {
+export default function CinematicHero() {
   const stage = useRef<HTMLElement>(null);
   const magnetic = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -78,7 +78,10 @@ export default function CinematicHero({ onStart }: { onStart: () => void }) {
     <section ref={stage} className={styles.stage} data-paused={paused} aria-labelledby="hero-title">
       <div className={styles.canvas}>
         <div className={styles.aurora} aria-hidden="true" />
-        <div className={styles.grid} aria-hidden="true" />
+        <svg className={styles.contours} viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path className={styles.contourGreen} d="M-160 160C280 160 390 470 120 680S-80 850 390 940" />
+          <path className={styles.contourGold} d="M1580 90C1150 170 1030 320 1310 570S1540 790 1100 940" />
+        </svg>
         <div className={styles.watermark} aria-hidden="true">TUTO+</div>
 
         <div className={styles.marquee} aria-hidden="true">
@@ -117,7 +120,7 @@ export default function CinematicHero({ onStart }: { onStart: () => void }) {
           </ul>
           <div className={styles.action}>
             <div ref={magnetic} className={styles.magnetic} onPointerMove={moveButton} onPointerLeave={resetButton} onBlur={resetButton}>
-              <FloatingDotsCta label="Faire sa demande" onClick={onStart} />
+              <FloatingDotsLink href="/inscription" label="Faire sa demande" />
             </div>
           </div>
           <a href="#services" className={styles.explore}>Découvrir nos services <span aria-hidden="true">↓</span></a>

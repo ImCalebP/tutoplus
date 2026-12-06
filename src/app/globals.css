@@ -1267,11 +1267,19 @@ section {
 
 .footer-logo-wrapper {
   display: inline-block;
-  padding: 1rem;
-  background: white;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   margin-bottom: 1.5rem;
   box-shadow: var(--shadow-md);
+}
+
+.footer-logo-wrapper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .footer h3 {
@@ -3383,3 +3391,8 @@ section {
 @media (prefers-reduced-motion: reduce) {
   .student-profile, .student-profile-reveal, .student-profile-chevron { transition: none; }
 }
+
+/* Contract sent: intermediate request state in the parent dashboard. */
+.status-contract { background: #edf4fc; border: 1px solid #b9d3ee; }
+.status-contract svg { stroke: #2563a6; flex-shrink: 0; }
+.status-contract h3 { color: #20548b; }
