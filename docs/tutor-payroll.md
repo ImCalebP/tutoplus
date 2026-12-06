@@ -15,7 +15,7 @@ La migration `20261205_parent_payment_admin_only.sql`, appliquée le 5 décembre
 - Le tuteur choisit explicitement le format lors de la création d’une séance : en ligne (25 $/h) ou en présentiel (30 $/h).
 - Une séance terminée doit être marquée comme complétée. Seules les séances complétées, avec format et durée valides, non encore réglées au tuteur, entrent dans « Prochaine paie ».
 - Les durées partielles sont calculées à la minute et arrondies au cent par séance. L’heure de fin doit être supérieure à celle de début ; les séances traversant minuit ne sont pas prises en charge.
-- Dans Administration → Séances, filtrer la rémunération par tuteur. Après avoir effectué le versement, choisir « Enregistrer le versement » pour chacune des séances concernées. La confirmation affiche le montant et le titre. Cette commande enregistre le règlement ; elle ne transfère pas d’argent.
+- Dans Administration → Paies des tuteurs (onglet « Paies »), filtrer la rémunération par tuteur. La recherche filtre les séances affichées sans modifier les totaux de paie du tuteur sélectionné. Après avoir effectué le versement, choisir « Enregistrer le versement » pour chacune des séances concernées. La confirmation affiche le montant et le titre. Cette commande enregistre le règlement ; elle ne transfère pas d’argent. L’onglet Séances conserve la gestion des rencontres et du paiement des parents.
 - Le tuteur retrouve le montant et la date d’enregistrement dans « Versements reçus ». « Actualiser » recharge toutes les séances et tous les versements, au-delà de la limite habituelle de 1 000 lignes.
 - Aucune date de paie n’est inventée : la prochaine paie est une estimation des séances actuellement admissibles.
 

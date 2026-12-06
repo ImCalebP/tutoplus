@@ -778,6 +778,10 @@ export default function AdminPage() {
                             </div>
                         </div>
                     </>
+                ) : activeTab === 'payroll' ? (
+                    <TutorPayroll sessions={allSessions} ready={payroll.ready} error={payroll.error} busy={payroll.busy} admin
+                        query={searchQuery} studentName={getProfileName} tutorName={getProfileEmail} onRefresh={payroll.refresh}
+                        onMode={payroll.mode} onComplete={payroll.complete} onPaid={payroll.paid} />
                 ) : activeTab === 'sessions' ? (
                     <div className="sessions-tab">
                         <div className="admin-header">
@@ -785,9 +789,6 @@ export default function AdminPage() {
                             <p>Gérez toutes les séances de tutorat ({allSessions.length} séances)</p>
                         </div>
 
-                        <TutorPayroll sessions={allSessions} ready={payroll.ready} error={payroll.error} busy={payroll.busy} admin
-                            studentName={getProfileName} tutorName={getProfileEmail} onRefresh={payroll.refresh}
-                            onMode={payroll.mode} onComplete={payroll.complete} onPaid={payroll.paid} />
                         {/* Filters Bar */}
                         <div className="sessions-filters">
                             <div className="filter-group">

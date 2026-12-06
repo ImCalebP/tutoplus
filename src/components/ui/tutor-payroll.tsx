@@ -11,6 +11,7 @@ interface Props {
     error: string;
     busy: boolean;
     admin?: boolean;
+    query?: string;
     studentName: (id: string) => string;
     tutorName?: (id: string) => string;
     onRefresh: () => void;
@@ -23,12 +24,18 @@ const dateLabel = (date: string) => new Date(date.length === 10 ? date + 'T12:00
     .toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Toronto' });
 const stateLabels = { ready: 'Prochaine paie', paid: 'Réglée au tuteur', review: 'À vérifier', waiting: 'En attente de réalisation' };
 
-export default function TutorPayroll({ sessions, ready, error, busy, admin = false, studentName, tutorName, onRefresh, onMode, onComplete, onPaid }: Props) {
+export default function TutorPayroll({ sessions, ready, error, busy, admin = false, query = '', studentName, tutorName, onRefresh, onMode, onComplete, onPaid }: Props) {
     const [filter, setFilter] = useState<'ready' | 'paid' | 'review' | 'all'>('ready');
     const [tutor, setTutor] = useState('all');
     const selected = sessions.filter(s => tutor === 'all' || s.tutor_id === tutor);
     const totals = summarizePayroll(selected);
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr-CA');
+    const searchTerms = normalize(query).trim().split(/\s+/).filter(Boolean);
     const visible = selected.filter(s => filter === 'all' || payrollState(s) === filter)
+        .filter(s => {
+            const text = normalize([s.title, s.session_date, studentName(s.student_id), tutorName?.(s.tutor_id)].filter(Boolean).join(' '));
+            return searchTerms.every(term => text.includes(term));
+        })
         .sort((a, b) =>
             (filter === 'paid' ? b.tutor_paid_at!.localeCompare(a.tutor_paid_at!) : 0) ||
             b.session_date.localeCompare(a.session_date) ||
@@ -63,7 +70,7 @@ export default function TutorPayroll({ sessions, ready, error, busy, admin = fal
                     {([['ready','Prochaine paie'],['paid','Versements reçus'],['review','À vérifier'],['all','Toutes les séances']] as const).map(([value,label]) =>
                         <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
                 </div>
-                {visible.length === 0 ? <div className="tp-empty">{filter === 'ready' ? 'Aucune séance admissible à la prochaine paie pour le moment.' : 'Aucune séance dans cette catégorie.'}</div> :
+                {visible.length === 0 ? <div className="tp-empty">{searchTerms.length ? 'Aucune séance ne correspond à votre recherche dans cette catégorie.' : filter === 'ready' ? 'Aucune séance admissible à la prochaine paie pour le moment.' : 'Aucune séance dans cette catégorie.'}</div> :
                 <div className="tp-list">
                     {visible.map(s => {
                         const state = payrollState(s);

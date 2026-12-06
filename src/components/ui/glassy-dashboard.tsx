@@ -7,14 +7,15 @@ import type { Inscription, TutoringSession } from '@/lib/supabase';
 import { statusLabels } from '@/lib/supabase';
 import './glassy-dashboard.css';
 
-export type AdminView = 'overview' | 'inscriptions' | 'users' | 'sessions';
-type IconName = 'overview' | 'requests' | 'users' | 'calendar' | 'search' | 'moon' | 'sun' | 'logout' | 'arrow' | 'check' | 'clock' | 'close' | 'key' | 'trash' | 'user';
+export type AdminView = 'overview' | 'inscriptions' | 'users' | 'sessions' | 'payroll';
+type IconName = 'overview' | 'requests' | 'users' | 'calendar' | 'wallet' | 'search' | 'moon' | 'sun' | 'logout' | 'arrow' | 'check' | 'clock' | 'close' | 'key' | 'trash' | 'user';
 export function DashboardIcon({ name }: { name: IconName }) {
   const paths: Record<IconName, string> = {
     overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     requests: 'M7 3h10v4H7z M7 5H4v16h16V5h-3 M8 12h8 M8 16h5',
     users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M22 21v-2a4 4 0 0 0-3-3.87 M17 3.13a4 4 0 0 1 0 7.75',
     calendar: 'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18 M7 14h3 M14 14h3 M7 18h3',
+    wallet: 'M20 8V5H5a2 2 0 0 1 0-4h13v4 M3 3v16a2 2 0 0 0 2 2h15v-5 M22 8h-6a4 4 0 0 0 0 8h6z M16 12h.01',
     search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6',
     moon: 'M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13z',
     sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5',
@@ -35,6 +36,7 @@ const views: { id: AdminView; label: string; short: string; icon: IconName; subt
   { id: 'inscriptions', label: 'Demandes', short: 'Demandes', icon: 'requests', subtitle: 'Consultez les dossiers et accompagnez chaque famille.' },
   { id: 'users', label: 'Utilisateurs', short: 'Comptes', icon: 'users', subtitle: 'Retrouvez les comptes, les services et les tuteurs assignés.' },
   { id: 'sessions', label: 'Séances', short: 'Séances', icon: 'calendar', subtitle: 'Organisez les rencontres et suivez leur statut et leur paiement.' },
+  { id: 'payroll', label: 'Paies des tuteurs', short: 'Paies', icon: 'wallet', subtitle: 'Préparez les prochaines paies et consultez les versements enregistrés.' },
 ];
 
 export function DashboardDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
@@ -60,7 +62,7 @@ export default function GlassyDashboard({ activeView, onViewChange, query, onQue
     if (workspace.current && workspace.current.getBoundingClientRect().top < 0) workspace.current.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [activeView]);
   const view = views.find(item => item.id === activeView)!;
-  const searchLabel = activeView === 'users' ? 'Rechercher un utilisateur' : activeView === 'sessions' ? 'Rechercher une séance' : 'Rechercher une demande';
+  const searchLabel = activeView === 'users' ? 'Rechercher un utilisateur' : activeView === 'payroll' ? 'Rechercher un tuteur ou une séance' : activeView === 'sessions' ? 'Rechercher une séance' : 'Rechercher une demande';
   const navigation = (side: boolean) => <nav className={'gd-dock ' + (side ? 'gd-dock-side' : 'gd-dock-bottom')} aria-label={side ? 'Raccourcis administrateur' : 'Navigation administrateur'}>
     {views.map(item => <button type="button" key={item.id} aria-label={item.label} aria-current={activeView === item.id ? 'page' : undefined} onClick={() => onViewChange(item.id)} title={side ? item.label : undefined}>
       <DashboardIcon name={item.icon} /><span>{side ? item.label : item.short}</span>
